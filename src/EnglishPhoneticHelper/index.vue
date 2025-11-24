@@ -2,7 +2,7 @@
   <div class="github-dark">
     <div class="container">
       <header>
-        <h1>🎧 英语谐音助手 v1.1</h1>
+        <h1>🎧 英语谐音助手 v1.3</h1>
         <p>使用 AI 生成谐音帮助记忆单词发音与含义</p>
         <button @click="toggleApiConfig" class="btn-config" title="API配置">
           ⚙️
@@ -55,8 +55,10 @@
         <div class="input-group">
           <div class="form-group">
             <label>英文单词</label>
-            <input v-model="word" @keyup.enter="generate" class="input"
-              placeholder="例如：apple、wonderful、beautiful;输入完成后将自动翻译..." />
+            <input v-model="word" @keyup.enter="generate" @input="validateInput" class="input"
+              placeholder="例如：apple、wonderful、beautiful;输入完成后将自动翻译..." maxlength="50" />
+            <span v-if="inputError" class="input-error">{{ inputError }}</span>
+            <span v-else class="input-tip">支持中英文输入，最多50个字符</span>
           </div>
         </div>
         <div class="status-bar">
@@ -154,6 +156,7 @@ const isGenerating = ref(false);
 const isFromUtools = ref(false);
 let debounceTimer = null;
 const wordCache = ref(new Map()); // 单词缓存，key: 单词, value: 结果对象
+const inputError = ref(''); // 输入验证错误提示
 
 const showApiConfig = ref(false);
 const selectedPreset = ref('');
@@ -255,6 +258,30 @@ function loadApiConfig() {
   }
 }
 
+// 验证输入
+function validateInput(event) {
+  const value = event.target.value;
+
+  // 检查长度
+  if (value.length > 50) {
+    inputError.value = '单词长度不能超过50个字符';
+    word.value = value.slice(0, 50);
+    return;
+  }
+
+  // 检查特殊字符（只允许中文、英文字母、空格、连字符）
+  const validPattern = /^[a-zA-Z\u4e00-\u9fa5\s-]*$/;
+  if (!validPattern.test(value)) {
+    inputError.value = '只允许输入中文、英文字母、空格和连字符';
+    // 移除非法字符
+    word.value = value.replace(/[^a-zA-Z\u4e00-\u9fa5\s-]/g, '');
+    return;
+  }
+
+  // 验证通过
+  inputError.value = '';
+}
+
 // 获取 AI 提示词
 function getPrompt(w) {
   return `你是一个英语学习专家。请为英文单词"${w}"提供以下信息,用JSON格式返回:
@@ -283,6 +310,18 @@ async function generate() {
     if (!w) {
       error.value = '';
       result.value = null;
+      return;
+    }
+
+    // 验证单词格式
+    if (w.length > 50) {
+      error.value = '单词长度不能超过50个字符';
+      return;
+    }
+
+    const validPattern = /^[a-zA-Z\u4e00-\u9fa5\s-]+$/;
+    if (!validPattern.test(w)) {
+      error.value = '只允许输入中文、英文字母、空格和连字符';
       return;
     }
 
@@ -856,6 +895,13 @@ header p {
   display: block;
   margin-top: 4px;
   color: #8b949e;
+  font-size: 12px;
+}
+
+.input-error {
+  display: block;
+  margin-top: 4px;
+  color: #f85149;
   font-size: 12px;
 }
 
