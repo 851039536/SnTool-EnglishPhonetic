@@ -1,172 +1,327 @@
-# SN工具合集
+# 🎧 英语谐音助手 - uTools 插件
 
-## Password Token Vault
+> 使用 AI 生成谐音帮助记忆英文单词发音与含义
 
-**安全地将密码加密为一次性令牌，仅凭主密钥可还原**
+## 📖 项目简介
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)[![Vue 3](https://img.shields.io/badge/Vue-3-4FC08D?logo=vue.js)](https://vuejs.org/)
+英语谐音助手是一款基于 Vue 3 开发的 uTools 插件，通过 AI 大模型为英文单词生成带拼音标注的中文谐音，帮助用户快速记忆单词发音和含义。
 
-一个纯前端、无服务器的密码保护工具。输入你的敏感密码和主密钥，生成一个加密令牌（Token）；后续只需该令牌 + 主密钥，即可安全还原原始密码。
+### ✨ 核心特性
 
-> ✅ **完全运行在浏览器中**
-> ✅ **不上传任何数据到服务器**
-> ✅ **使用 AES-GCM + PBKDF2 强加密**
-
-## 🌟 功能亮点
-
-- 🔒 **端到端加密**：所有加密/解密在浏览器完成，数据永不离开你的设备
-- 🪪 **令牌化密码**：将密码转换为 Base64 令牌，便于安全存储或传输
-- 🎨 **GitHub 风格 UI**：深色主题、响应式、用户体验友好
-- 📋 **一键复制/清空**：操作便捷
-- 🛡️ **动态密钥派生**：每次加密使用随机 Salt 和 IV，防彩虹表攻击
+  ▪ AI 智能生成标准 IPA 音标和中文谐音
+  ▪ 支持带拼音标注的发音记忆（如：system → 西斯腾 xī sī téng）
+  ▪ 自动翻译功能，输入后 1.5 秒自动生成结果
+  ▪ 支持从 uTools 搜索框直接输入单词
+  ▪ 智能缓存机制，重复查询秒级响应
+  ▪ 历史记录管理，最多保存 20 条记录
+  ▪ 支持结果导出为文本文件
 
 ## 🚀 快速开始
 
-### 在线体验
+### 环境要求
 
-👉 https://your-username.github.io/password-token-vault
-（替换为你的实际部署链接）
+  ▪ Node.js >= 14.0
+  ▪ npm >= 6.0
+  ▪ uTools 客户端
 
-### 本地运行
+### 安装依赖
 
-```
-BASH# 克隆仓库
-git clone https://github.com/your-username/password-token-vault.git
-cd password-token-vault
-
-# 使用任意静态服务器（如 Vite、Live Server、Python 等）
-npx serve -s
-# 或
-python3 -m http.server 8080
+```bash
+npm install
 ```
 
-然后访问 `http://localhost:8080`
+### 开发模式
 
-> 💡 本项目为纯静态 Vue 单文件应用，无需构建即可运行（支持现代浏览器）。
-
-------
-
-## 🔑 使用流程
-
-### 1. 生成令牌
-
-1. 输入 **主密钥（Master Key）** —— 用于加密/解密的密钥（务必牢记！）
-2. 输入 **要保护的密码（Secret Password）**
-3. 点击 **“生成令牌”**
-4. 复制生成的 **令牌（Token）** 并安全保存
-
-### 2. 解码令牌
-
-1. 粘贴 **令牌**
-2. 输入 **相同的主密钥**
-3. 点击 **“解码令牌”**
-4. 查看还原出的原始密码
-
-> ⚠️ **警告**：若主密钥丢失，**无法恢复密码**！令牌本身不含密钥。
-
-------
-
-## 🔐 安全设计
-
-|     组件     |                  说明                  |
-| :----------: | :------------------------------------: |
-| **加密算法** |    AES-256-GCM（认证加密，防篡改）     |
-| **密钥派生** |   PBKDF2-HMAC-SHA256，150,000 次迭代   |
-| **随机因子** | 每次加密生成 16 字节 Salt + 12 字节 IV |
-| **令牌结构** |    `Base64(salt | iv | ciphertext)`    |
-| **密钥来源** |  仅来自用户输入，**不硬编码、不存储**  |
-
-> ✅ 符合 [OWASP 加密存储指南](https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html)
-
-------
-
-## 🧩 技术栈
-
-- **框架**：Vue 3 (Composition API + `<script setup>`)
-- **加密 API**：Web Crypto API (`window.crypto.subtle`)
-- **样式**：原生 CSS，GitHub Dark 主题
-- **部署**：静态站点（支持 GitHub Pages、Vercel、Netlify 等）
-
-------
-
-## 📄 示例
-
-**输入：**
-
-- 主密钥：`MyStrongMasterKey!`
-- 密码：`P@ssw0rd123!`
-
-**生成令牌（示例）：**
-
-```
-TEXT
-
-
-
-rK3m9XyZqL8nVb2cP0oIuYtR4eW7aS5dF6gH1jK3lM9nB2vC4xZ8aQ1wE3rT5yU7iO9p
+```bash
+npm run dev
 ```
 
-**解码后：**
+开发服务器将在 http://localhost:5173 启动
 
-```
-TEXT
+### 构建生产版本
 
-
-
-P@ssw0rd123!
+```bash
+npm run build
 ```
 
-------
+构建完成后，产物将输出到 `dist` 目录
 
-## ⚠️ 安全警告
+## 📦 uTools 插件安装
 
-- **本工具仅用于前端临时加密**，不替代密码管理器（如 Bitwarden、1Password）
-- **不要用于高敏感场景**（如银行密码、主账户凭证）
-- **主密钥必须强且保密**，建议使用密码管理器保存
-- **令牌可被暴力破解**（若主密钥弱），请使用高强度主密钥
+### 方式一：开发者模式安装
 
-------
+1. 执行 `npm run build` 构建项目
+2. 打开 uTools，进入「偏好设置」→「开发者工具」
+3. 点击「插件开发」→「新建插件」
+4. 选择项目根目录（包含 plugin.json 的目录）
+5. 插件将自动安装并激活
 
-## 🤝 贡献指南
+### 方式二：打包安装
 
-欢迎提交 Issue 或 PR！
+1. 构建项目后，将以下文件打包：
 
-1. Fork 本仓库
-2. 创建你的特性分支 (`git checkout -b feature/AmazingFeature`)
-3. 提交你的更改 (`git commit -m 'Add some AmazingFeature'`)
-4. 推送到分支 (`git push origin feature/AmazingFeature`)
-5. 提交 Pull Request
+    - dist/ 目录下所有文件
+    - public/plugin.json
+    - public/preload/ 目录
+    - public/logo.png（如果有）
+2. 在 uTools 开发者工具中选择「打包插件」
+3. 生成 .upx 插件包后即可分发安装
 
-请确保代码风格一致，UI 保持 GitHub 风格。
+## 🔧 使用指南
 
-------
+### 1. 配置 API
 
-## 📜 许可证
+首次使用前，需要配置 AI API 接口：
 
-本项目采用 [MIT License](LICENSE) 开源。
+① 点击右上角「⚙️」按钮打开配置面板
+
+② 选择预设平台（或自定义）：
+   ▪ OpenAI（gpt-3.5-turbo）
+   ▪ 通义千问（qwen-turbo）
+   ▪ DeepSeek（deepseek-chat）
+   ▪ 智谱 GLM（glm-4-flash）
+   ▪ Moonshot Kimi（moonshot-v1-8k）
+
+③ 填入对应的 API Key
+
+④ 点击「保存配置」
+
+### 2. 查询单词
+
+方式一：直接输入
+  ▪ 在输入框中输入英文单词
+  ▪ 等待 1.5 秒自动生成结果
+  ▪ 或按 Enter 键立即生成
+
+方式二：从 uTools 搜索框
+  ▪ 在 uTools 中输入关键词：英语谐音 / phonetic
+  ▪ 选中文本后，通过「超级面板」→「英语谐音」
+  ▪ 自动填充并翻译
+
+### 3. 结果展示
+
+生成结果包含以下内容：
 
 ```
-TEXTMIT License
-
-Copyright (c) 2025 Your Name
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-...
+单词：system
+音标：/ˈsɪstəm/
+释义：系统；体系
+谐音：西斯腾(xī sī téng)
+发音：重音在第一音节，si 发音清晰
 ```
 
-------
+### 4. 功能操作
 
-## 🙏 致谢
+  📋 复制谐音    点击谐音旁的「📋」按钮
+  📋 复制全部    复制完整的单词信息
+  💾 导出        导出为 .txt 文本文件
+  🗑️ 清空        清空当前结果
+  📚 历史记录    点击历史记录可快速加载
 
-- [Web Crypto API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Crypto_API)
-- [Vue.js](https://vuejs.org/)
-- [GitHub Primer](https://primer.style/)（UI 灵感）
+## 🛠️ 技术栈
 
-------
+  框架：Vue 3 (Composition API + script setup)
+  构建工具：Vite
+  样式：原生 CSS (GitHub Dark 主题)
+  AI 接口：支持 OpenAI 兼容格式的所有 LLM
+  存储：uTools Database API
+  剪贴板：Clipboard API
 
-> 💡 **提示**：将此 `README.md` 放在项目根目录，配合 `App.vue` 即可发布为开源项目！
+## 📁 项目结构
+
+```
+SnTool-EnglishPhonetic/
+├── public/
+│   ├── preload/
+│   │   ├── services.js         # uTools 预加载脚本
+│   │   └── package.json
+│   ├── plugin.json              # uTools 插件配置
+│   └── logo.png                 # 插件图标
+├── src/
+│   ├── EnglishPhoneticHelper/
+│   │   └── index.vue            # 主功能组件
+│   ├── App.vue                  # 根组件
+│   ├── main.js                  # 应用入口
+│   └── main.css                 # 全局样式
+├── index.html                   # HTML 入口
+├── vite.config.js               # Vite 配置
+├── package.json                 # 项目配置
+└── README.md                    # 项目说明
+```
+
+## 🔌 uTools API 使用
+
+### 数据持久化
+
+使用 uTools 数据库 API 存储配置、历史记录和缓存：
+
+```javascript
+// 保存数据
+window.utools.db.put({
+  _id: 'english_phonetic_api_config',
+  data: config
+})
+
+// 读取数据
+const saved = window.utools.db.get('english_phonetic_api_config')
+```
+
+### 获取输入内容
+
+从 uTools 搜索框或超级面板获取文本：
+
+```javascript
+// 监听 enterAction
+watch(() => props.enterAction, (action) => {
+  if (action.type === 'over') {
+    const text = action.payload.text
+    // 自动填充并翻译
+  }
+})
+```
+
+## ⚙️ 配置说明
+
+### plugin.json 配置
+
+```json
+{
+  "main": "index.html",
+  "preload": "preload/services.js",
+  "development": {
+    "main": "http://localhost:5173"
+  },
+  "features": [
+    {
+      "code": "phonetic",
+      "explain": "英语谐音助手",
+      "mainHide": true,
+      "cmds": ["英语谐音", "英语学习", "谐音", "英文发音", "phonetic"]
+    }
+  ]
+}
+```
+
+### vite.config.js 配置
+
+```javascript
+import { defineConfig } from 'vite'
+import vue from '@vitejs/plugin-vue'
+
+export default defineConfig({
+  plugins: [vue()],
+  base: './',
+  build: {
+    outDir: 'dist',
+    assetsDir: 'assets'
+  }
+})
+```
+
+## 🎯 核心功能实现
+
+### 智能缓存机制
+
+```javascript
+const wordCache = ref(new Map())
+
+// 查询前先检查缓存
+const cached = wordCache.value.get(word.toLowerCase())
+if (cached) {
+  result.value = cached
+  return
+}
+
+// 生成结果后存入缓存
+wordCache.value.set(word.toLowerCase(), result.value)
+saveCache()
+```
+
+### 自动翻译防抖
+
+```javascript
+let debounceTimer = null
+
+watch(word, (newValue) => {
+  if (debounceTimer) {
+    clearTimeout(debounceTimer)
+  }
+  
+  // 延迟 1.5 秒后自动翻译
+  debounceTimer = setTimeout(() => {
+    if (isApiConfigured.value && newValue.trim()) {
+      generate()
+    }
+  }, 1500)
+})
+```
+
+### AI Prompt 设计
+
+```javascript
+function getPrompt(word) {
+  return `你是一个英语学习专家。请为英文单词"${word}"提供以下信息,用JSON格式返回:
+
+{
+  "word": "英文单词",
+  "phonetic": "IPA国际音标,如/ˈsɪstəm/",
+  "meaning": "中文释义,简洁准确",
+  "phoneticMnemonic": "中文谐音(使用英式自然发音,带拼音标注),如:西斯腾(xī sī téng)",
+  "pronunciation": "发音描述(包括重音位置、音节特点)"
+}
+
+要求:
+1. 音标使用标准IPA国际音标格式
+2. 谐音使用英式自然发音,中文谐音要贴近实际英语口语,并附带完整拼音标注
+3. 发音描述简洁明了
+4. 返回有效的JSON,不要有其他解释`
+}
+```
+
+## 📝 开发注意事项
+
+1. 数据持久化
+    ▪ 所有数据使用 uTools Database API 存储
+    ▪ 避免使用 localStorage（uTools 环境可能不支持）
+2. API 兼容性
+    ▪ 支持所有 OpenAI 兼容格式的接口
+    ▪ 使用标准的 chat/completions 端点
+3. 性能优化
+    ▪ 实现单词缓存，减少重复请求
+    ▪ 使用防抖处理自动翻译
+    ▪ 历史记录限制 20 条
+4. 用户体验
+    ▪ 提供实时状态提示
+    ▪ 支持快捷键操作（Enter 生成）
+    ▪ 复制操作带视觉反馈
+
+## 🐛 常见问题
+
+### Q1：为什么配置保存后重启丢失？
+
+A：确保使用 uTools Database API 存储配置，而不是 localStorage。检查 `window.utools.db.put()` 是否正常调用。
+
+### Q2：自动翻译不生效？
+
+A：检查以下几点：
+  ▪ API 是否正确配置
+  ▪ 输入是否包含非法字符
+  ▪ 网络连接是否正常
+  ▪ API Key 是否有效
+
+### Q3：如何调试插件？
+
+A：在 uTools 开发者工具中：
+  ▪ 右键插件 → 「检查」打开 DevTools
+  ▪ 查看 Console 中的日志输出
+  ▪ 使用 `npm run dev` 在浏览器中调试
+
+### Q4：支持哪些 AI 平台？
+
+A：支持所有 OpenAI 兼容格式的平台，包括但不限于：
+  ▪ OpenAI GPT
+  ▪ 通义千问
+  ▪ DeepSeek
+  ▪ 智谱 GLM
+  ▪ Moonshot Kimi
+  ▪ 其他兼容 OpenAI API 的服务
