@@ -1,13 +1,70 @@
 <template>
-  <div class="github-dark">
+  <div class="github-dark" :class="{ 'light-theme': !isDarkMode }">
     <div class="container">
       <header>
-        <h1>🎧 英语谐音助手 v1.3</h1>
+        <h1>🎧 英语谐音助手 v1.4</h1>
         <p>使用 AI 生成谐音帮助记忆单词发音与含义</p>
-        <button @click="toggleApiConfig" class="btn-config" title="API配置">
-          ⚙️
-        </button>
+        <div class="header-buttons">
+          <button @click="toggleTheme" class="btn-config" title="切换主题">
+            {{ isDarkMode ? '☀️' : '🌙' }}
+          </button>
+          <button @click="toggleApiConfig" class="btn-config" title="API配置">
+            ⚙️
+          </button>
+          <button @click="toggleStats" class="btn-config" title="学习统计">
+            📊
+          </button>
+        </div>
       </header>
+
+      <!-- 学习统计浮层 -->
+      <div v-show="showStats" class="config-modal">
+        <div class="config-overlay" @click="toggleStats"></div>
+        <div class="config-panel">
+          <div class="config-header">
+            <h2>📊 学习统计</h2>
+            <button @click="toggleStats" class="btn-close">×</button>
+          </div>
+          <div class="config-content">
+            <div class="stats-grid">
+              <div class="stat-item">
+                <div class="stat-value">{{ stats.totalWords }}</div>
+                <div class="stat-label">已学单词</div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-value">{{ stats.totalSearches }}</div>
+                <div class="stat-label">查询次数</div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-value">{{ stats.studyDays }}</div>
+                <div class="stat-label">学习天数</div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-value">{{ stats.reviewCount }}</div>
+                <div class="stat-label">复习次数</div>
+              </div>
+            </div>
+            <div class="stat-details">
+              <div class="detail-item">
+                <span class="detail-label">学习进度：</span>
+                <div class="progress-bar">
+                  <div class="progress-fill" :style="{ width: studyProgress + '%' }"></div>
+                </div>
+                <span class="detail-value">{{ studyProgress }}%</span>
+              </div>
+              <div class="detail-item">
+                <span class="detail-label">最后学习时间：</span>
+                <span class="detail-value">{{ lastStudyTime }}</span>
+              </div>
+              <div class="detail-item">
+                <span class="detail-label">平均学习时长：</span>
+                <span class="detail-value">{{ stats.avgLearningTime }}</span>
+              </div>
+            </div>
+            <button @click="resetStats" class="btn btn-outline" style="width: 100%; margin-top: 15px;">重置统计</button>
+          </div>
+        </div>
+      </div>
 
       <!-- API 配置浮层 -->
       <div v-show="showApiConfig" class="config-modal">
@@ -79,6 +136,9 @@
             <div class="result-header-line">
               <span class="result-word">{{ result.word }}</span>
               <span class="result-phonetic">{{ result.phonetic }}</span>
+              <button @click="speakWord" class="btn-speak" :disabled="!supportsAudio" title="播放发音">
+                🔊
+              </button>
             </div>
 
             <div class="result-item">
@@ -107,6 +167,13 @@
             <div class="result-item">
               <span class="label">发音：</span>
               <span class="value">{{ result.pronunciation }}</span>
+            </div>
+
+            <div v-if="result.example" class="result-item">
+              <span class="label">例句：</span>
+              <div class="example-content">
+                <div class="example-text">{{ result.example }}</div>
+              </div>
             </div>
           </div>
         </div>
@@ -154,11 +221,14 @@ const copiedPhonetic = ref(false);
 const copiedAll = ref(false);
 const isGenerating = ref(false);
 const isFromUtools = ref(false);
+const isDarkMode = ref(true); // 深浅主题
+const supportsAudio = ref(true); // 是否支持音频播放
 let debounceTimer = null;
-const wordCache = ref(new Map()); // 单词缓存，key: 单词, value: 结果对象
-const inputError = ref(''); // 输入验证错误提示
+const wordCache = ref(new Map());
+const inputError = ref('');
 
 const showApiConfig = ref(false);
+const showStats = ref(false);
 const selectedPreset = ref('');
 const apiConfig = ref({
   endpoint: '',
@@ -166,6 +236,39 @@ const apiConfig = ref({
   model: 'gpt-3.5-turbo'
 });
 const configSaved = ref(false);
+
+// 学习统计数据
+const stats = ref({
+  totalWords: 0, // 已学单词数
+  totalSearches: 0, // 查询总次数
+  studyDays: 0, // 学习天数
+  reviewCount: 0, // 复习次数
+  lastStudyTime: '', // 最后学习时间
+  avgLearningTime: '0分钟', // 平均学习时长
+  learningRecords: [] // 学习记录：{word, time, count}
+});
+
+// 计算学习进度
+const studyProgress = computed(() => {
+  if (stats.value.totalWords === 0) return 0;
+  return Math.min(100, Math.round((stats.value.totalWords / 100) * 100));
+});
+
+// 最后学习时间
+const lastStudyTime = computed(() => {
+  if (!stats.value.lastStudyTime) return '无';
+  const date = new Date(stats.value.lastStudyTime);
+  const now = new Date();
+  const diff = now - date;
+  const minutes = Math.floor(diff / 60000);
+  const hours = Math.floor(diff / 3600000);
+  const days = Math.floor(diff / 86400000);
+
+  if (minutes < 1) return '刚刚';
+  if (minutes < 60) return minutes + '分钟前';
+  if (hours < 24) return hours + '小时前';
+  return days + '天前';
+});
 
 // API 预设配置
 const presets = {
@@ -204,9 +307,23 @@ const isApiConfigured = computed(() => {
   return apiConfig.value.endpoint && apiConfig.value.apiKey;
 });
 
+// 切换主题
+function toggleTheme() {
+  isDarkMode.value = !isDarkMode.value;
+  localStorage.setItem('english_phonetic_theme', isDarkMode.value ? 'dark' : 'light');
+}
+
 // 切换 API 配置面板
 function toggleApiConfig() {
   showApiConfig.value = !showApiConfig.value;
+}
+
+// 切换学习统计面板
+function toggleStats() {
+  showStats.value = !showStats.value;
+  if (showStats.value) {
+    calculateStats();
+  }
 }
 
 // 应用预设
@@ -291,14 +408,16 @@ function getPrompt(w) {
   "phonetic": "IPA国际音标,如/ˈsɪstəm/",
   "meaning": "中文释义,简洁准确",
   "phoneticMnemonic": "中文谐音(使用英式自然发音,带拼音标注),如:西斯腾(xī sī téng)",
-  "pronunciation": "发音描述(包括重音位置、音节特点)"
+  "pronunciation": "发音描述(包括重音位置、音节特点)",
+  "example": "包含这个单词的最常见或有趣的中文例句(1-2句)"
 }
 
 要求:
 1. 音标使用标准IPA国际音标格式
 2. 谐音使用英式自然发音,中文谐音要贴近实际英语口语,并附带完整拼音标注(如:xī sī téng)
 3. 发音描述简洁明了,避免使用引号
-4. 返回有效的JSON,不要有其他解释`;
+4. 例句是一个比较常见或有趣的中文例句,使用这个英文单词
+5. 返回有效的JSON,不要有其他解释`;
 }
 
 // 通过 AI 生成
@@ -378,12 +497,16 @@ async function generate() {
       phonetic: parsed.phonetic || '',
       meaning: parsed.meaning || '',
       phoneticMnemonic: parsed.phoneticMnemonic || '',
-      pronunciation: parsed.pronunciation || ''
+      pronunciation: parsed.pronunciation || '',
+      example: parsed.example || '' // 添加例句
     };
 
     // 存入缓存
     wordCache.value.set(w.toLowerCase(), result.value);
     saveCache();
+
+    // 更新学习统计
+    updateStats(result.value.word);
 
     // 添加到历史记录
     addToHistory({
@@ -391,7 +514,8 @@ async function generate() {
       phonetic: result.value.phonetic,
       meaning: result.value.meaning,
       phoneticMnemonic: result.value.phoneticMnemonic,
-      pronunciation: result.value.pronunciation
+      pronunciation: result.value.pronunciation,
+      example: result.value.example
     });
 
   } catch (e) {
@@ -502,8 +626,11 @@ function loadFromHistory(item) {
     phonetic: item.phonetic,
     meaning: item.meaning,
     phoneticMnemonic: item.phoneticMnemonic || '',
-    pronunciation: item.pronunciation || ''
+    pronunciation: item.pronunciation || '',
+    example: item.example || ''
   };
+  // 更新统计（复习次数）
+  updateStats(item.word);
 }
 
 // 从历史记录删除
@@ -563,6 +690,127 @@ function loadCache() {
   }
 }
 
+// 音频播放 - 使用 Web Speech API
+function speakWord() {
+  if (!result.value || !result.value.word) return;
+
+  // 检查浏览器是否支持 SpeechSynthesis API
+  const utterance = new SpeechSynthesisUtterance(result.value.word);
+  utterance.lang = 'en-US'; // 设置为英文
+  utterance.rate = 0.9; // 讲话速度
+  utterance.pitch = 1; // 音高
+
+  try {
+    window.speechSynthesis.cancel(); // 取消之前的旨读
+    window.speechSynthesis.speak(utterance);
+  } catch (e) {
+    error.value = '音频播放失败';
+    supportsAudio.value = false;
+  }
+}
+
+// 更新学习统计
+function updateStats(word) {
+  try {
+    // 验证 word 是否存在于学习记录中
+    const record = stats.value.learningRecords.find(r => r.word === word);
+
+    if (record) {
+      // 已学過此单词，丢増 count（複習次數）
+      record.count += 1;
+      stats.value.reviewCount += 1;
+    } else {
+      // 新武单词
+      stats.value.learningRecords.push({
+        word: word,
+        time: new Date().toISOString(),
+        count: 1
+      });
+      stats.value.totalWords = stats.value.learningRecords.length;
+    }
+
+    // 更新最后学习时间
+    stats.value.lastStudyTime = new Date().toISOString();
+
+    // 想应到查询次数
+    stats.value.totalSearches += 1;
+
+    // 計不鑑学习天數
+    const today = new Date().toDateString();
+    const lastDay = stats.value.lastStudyTime ? new Date(stats.value.lastStudyTime).toDateString() : '';
+    if (today !== lastDay) {
+      stats.value.studyDays += 1;
+    }
+
+    // 計算平均学習時長（粗略估算，更接近为5分钟）
+    if (stats.value.totalSearches > 0) {
+      const avgTime = Math.round(stats.value.totalSearches / Math.max(stats.value.studyDays, 1) / 4);
+      if (avgTime < 1) {
+        stats.value.avgLearningTime = '1分钟';
+      } else if (avgTime < 60) {
+        stats.value.avgLearningTime = avgTime + '分钟';
+      } else {
+        stats.value.avgLearningTime = Math.round(avgTime / 60) + '小时';
+      }
+    }
+
+    saveStats();
+  } catch (e) {
+    console.error('更新统计失败:', e);
+  }
+}
+
+// 計算统计信息
+function calculateStats() {
+  try {
+    // 一个粗略的計算
+    stats.value.totalWords = stats.value.learningRecords.length;
+  } catch (e) {
+    console.error('計算统计失败:', e);
+  }
+}
+
+// 重置统计
+function resetStats() {
+  if (confirm('你確定要重置所有统计数据吗？此操作无法究恢')) {
+    stats.value = {
+      totalWords: 0,
+      totalSearches: 0,
+      studyDays: 0,
+      reviewCount: 0,
+      lastStudyTime: '',
+      avgLearningTime: '0分钟',
+      learningRecords: []
+    };
+    saveStats();
+    showStats.value = false;
+  }
+}
+
+// 保存统计数据
+function saveStats() {
+  try {
+    window.utools.db.put({
+      _id: 'english_phonetic_stats',
+      data: stats.value
+    });
+  } catch (e) {
+    console.error('保存统计失败:', e);
+  }
+}
+
+// 加载统计数据
+function loadStats() {
+  try {
+    const saved = window.utools.db.get('english_phonetic_stats');
+    if (saved && saved.data) {
+      stats.value = saved.data;
+    }
+  } catch (e) {
+    console.error('加载统计失败:', e);
+  }
+}
+
 // 监听单词输入变化，自动翻译
 watch(word, (newValue) => {
   // 如果是来自 uTools 的输入，立即翻译
@@ -607,6 +855,12 @@ onMounted(() => {
   loadApiConfig();
   loadHistory();
   loadCache();
+  loadStats();
+  // 加载主题设置
+  const theme = localStorage.getItem('english_phonetic_theme');
+  if (theme) {
+    isDarkMode.value = theme === 'dark';
+  }
 });
 
 onUnmounted(() => {
@@ -675,6 +929,7 @@ header {
   text-align: center;
   margin-bottom: 20px;
   position: relative;
+  padding-top: 50px;
 }
 
 header h1 {
@@ -689,10 +944,304 @@ header p {
   margin: 0;
 }
 
-.btn-config {
+/* 深浅主题变量 */
+.github-dark.light-theme {
+  background-color: #ffffff;
+  color: #333333;
+}
+
+.github-dark.light-theme header h1 {
+  color: #0066cc;
+}
+
+.github-dark.light-theme header p {
+  color: #666666;
+}
+
+.github-dark.light-theme .card {
+  background: #f6f8fa;
+  border-color: #d0d7de;
+}
+
+.github-dark.light-theme .card h2 {
+  color: #24292f;
+}
+
+.github-dark.light-theme .input {
+  background: #ffffff;
+  border-color: #d0d7de;
+  color: #24292f;
+}
+
+.github-dark.light-theme .input:focus {
+  border-color: #0066cc;
+  box-shadow: 0 0 0 2px rgba(0, 102, 204, 0.2);
+}
+
+.github-dark.light-theme .btn {
+  background: #f6f8fa;
+  border-color: #d0d7de;
+  color: #24292f;
+}
+
+.github-dark.light-theme .btn:hover:not(:disabled) {
+  background: #eaeef2;
+  border-color: #0066cc;
+}
+
+.github-dark.light-theme .btn-config {
+  background: #f6f8fa;
+  border-color: #d0d7de;
+  color: #666666;
+}
+
+.github-dark.light-theme .btn-config:hover {
+  background: #eaeef2;
+  color: #0066cc;
+}
+
+.github-dark.light-theme .config-panel {
+  background: #ffffff;
+  border-color: #d0d7de;
+}
+
+.github-dark.light-theme .config-header {
+  background: #f6f8fa;
+  border-bottom-color: #d0d7de;
+}
+
+.github-dark.light-theme .config-header h2 {
+  color: #24292f;
+}
+
+.github-dark.light-theme .result-card {
+  background: linear-gradient(135deg, #f6f8fa 0%, #ffffff 100%);
+  border-color: #d0d7de;
+}
+
+.github-dark.light-theme .result-word {
+  color: #0066cc;
+}
+
+.github-dark.light-theme .result-item {
+  background: #f6f8fa;
+  border-color: #d0d7de;
+}
+
+.github-dark.light-theme .label {
+  color: #0066cc;
+}
+
+.github-dark.light-theme .value {
+  color: #24292f;
+}
+
+.github-dark.light-theme .pinyin-box {
+  background: #f6f8fa;
+  border-color: #d0d7de;
+  color: #0066cc;
+}
+
+.github-dark.light-theme .history-item {
+  background: #f6f8fa;
+  border-color: #d0d7de;
+}
+
+.github-dark.light-theme .history-item:hover {
+  background: #eaeef2;
+  border-color: #0066cc;
+}
+
+.github-dark.light-theme .status-tip {
+  color: #666666;
+}
+
+.github-dark.light-theme .error-card {
+  background: #ffcccc;
+  border-color: #ff6666;
+}
+
+.github-dark.light-theme .error-card h2 {
+  color: #cc0000;
+}
+
+/* 头部按钮组 */
+.header-buttons {
   position: absolute;
   top: 0;
   right: 0;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  justify-content: flex-end;
+  padding-right: 0;
+}
+
+.btn-speak {
+  padding: 6px 10px;
+  font-size: 14px;
+  border: 1px solid #30363d;
+  background: #21262d;
+  border-radius: 4px;
+  color: #8b949e;
+  cursor: pointer;
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+
+.github-dark.light-theme .btn-speak {
+  background: #f6f8fa;
+  border-color: #d0d7de;
+  color: #666666;
+}
+
+.btn-speak:hover:not(:disabled) {
+  background: #30363d;
+  border-color: #58a6ff;
+  color: #58a6ff;
+}
+
+.github-dark.light-theme .btn-speak:hover:not(:disabled) {
+  background: #eaeef2;
+  border-color: #0066cc;
+  color: #0066cc;
+}
+
+.btn-speak:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* 统计信息面板 */
+.stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.stat-item {
+  text-align: center;
+  padding: 15px;
+  background: #0d1117;
+  border: 1px solid #30363d;
+  border-radius: 6px;
+  transition: all 0.2s;
+}
+
+.github-dark.light-theme .stat-item {
+  background: #f6f8fa;
+  border-color: #d0d7de;
+}
+
+.stat-item:hover {
+  border-color: #58a6ff;
+  background: #161b22;
+}
+
+.github-dark.light-theme .stat-item:hover {
+  border-color: #0066cc;
+  background: #eaeef2;
+}
+
+.stat-value {
+  font-size: 28px;
+  font-weight: bold;
+  color: #58a6ff;
+  margin-bottom: 5px;
+}
+
+.github-dark.light-theme .stat-value {
+  color: #0066cc;
+}
+
+.stat-label {
+  font-size: 12px;
+  color: #8b949e;
+}
+
+.github-dark.light-theme .stat-label {
+  color: #666666;
+}
+
+.stat-details {
+  border-top: 1px solid #30363d;
+  padding-top: 15px;
+  margin-top: 15px;
+}
+
+.github-dark.light-theme .stat-details {
+  border-top-color: #d0d7de;
+}
+
+.detail-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+  font-size: 13px;
+}
+
+.detail-label {
+  color: #8b949e;
+  min-width: 100px;
+  flex-shrink: 0;
+}
+
+.github-dark.light-theme .detail-label {
+  color: #666666;
+}
+
+.detail-value {
+  color: #58a6ff;
+  flex: 1;
+}
+
+.github-dark.light-theme .detail-value {
+  color: #0066cc;
+}
+
+.progress-bar {
+  flex: 1;
+  height: 6px;
+  background: #30363d;
+  border-radius: 3px;
+  overflow: hidden;
+  margin: 0 10px;
+}
+
+.github-dark.light-theme .progress-bar {
+  background: #d0d7de;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #58a6ff, #79c0ff);
+  border-radius: 3px;
+  transition: width 0.3s ease;
+}
+
+.github-dark.light-theme .progress-fill {
+  background: linear-gradient(90deg, #0066cc, #0099ff);
+}
+
+/* 例句样式 */
+.example-content {
+  flex: 1;
+}
+
+.example-text {
+  color: #c9d1d9;
+  line-height: 1.6;
+  word-break: break-word;
+}
+
+.github-dark.light-theme .example-text {
+  color: #24292f;
+}
+
+.btn-config {
   padding: 8px 12px;
   font-size: 18px;
   border-radius: 6px;
@@ -701,12 +1250,25 @@ header p {
   color: #6b7280;
   cursor: pointer;
   transition: all 0.2s;
+  position: relative;
+  z-index: 10;
 }
 
 .btn-config:hover {
   background: #30363d;
   color: #58a6ff;
-  transform: rotate(45deg);
+}
+
+.github-dark.light-theme .btn-config {
+  background: #f6f8fa;
+  border-color: #d0d7de;
+  color: #666666;
+}
+
+.github-dark.light-theme .btn-config:hover {
+  background: #eaeef2;
+  border-color: #0066cc;
+  color: #0066cc;
 }
 
 .card {
