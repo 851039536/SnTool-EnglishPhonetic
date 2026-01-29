@@ -770,7 +770,12 @@ function loadHistory() {
 // 保存缓存到本地存储
 function saveCache() {
   try {
-    const cacheArray = Array.from(wordCache.value.entries());
+    // 将 Map 转换为数组，并确保每个值都是纯对象（非 Vue ref）
+    const cacheArray = Array.from(wordCache.value.entries()).map(([key, value]) => {
+      // 如果 value 是 ref 对象，解包它；否则直接使用
+      const data = value && typeof value === 'object' && 'value' in value ? value.value : value;
+      return [key, JSON.parse(JSON.stringify(data))];
+    });
     window.utools.db.put({
       _id: 'english_phonetic_cache',
       data: cacheArray
