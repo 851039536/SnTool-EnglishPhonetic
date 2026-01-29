@@ -135,7 +135,7 @@
 
       <!-- 结果显示区域 -->
       <div v-if="result" class="card result-card">
-        <h2>📝 谐音记忆方案</h2>
+        <h3>📝 谐音记忆方案</h3>
 
         <div class="result-section">
           <div class="result-display">
@@ -202,7 +202,10 @@
 
       <!-- 历史记录 -->
       <div v-if="history.length > 0" class="card history-card">
-        <h2>📚 历史记录</h2>
+        <div class="history-header">
+          <h2>📚 历史记录</h2>
+          <button @click="clearHistory" class="btn-clear-history" title="清空历史">🗑️ 清空</button>
+        </div>
         <div class="history-list">
           <div v-for="(item, index) in history" :key="index" class="history-item" @click="loadFromHistory(item)">
             <div class="history-word">{{ item.word }}</div>
@@ -751,6 +754,14 @@ function removeFromHistory(index) {
   saveHistory();
 }
 
+// 清空历史记录
+function clearHistory() {
+  if (confirm('确定要清空所有历史记录吗？此操作无法撤销。')) {
+    history.value = [];
+    saveHistory();
+  }
+}
+
 // 保存历史记录到本地存储
 function saveHistory() {
   try {
@@ -1169,7 +1180,7 @@ header p {
 }
 
 .btn-speak {
-  padding: 6px 10px;
+  padding: 0px 10px;
   font-size: 14px;
   border: 1px solid #30363d;
   background: #21262d;
@@ -1365,8 +1376,8 @@ header p {
   background: #161b22;
   border: 1px solid #30363d;
   border-radius: 6px;
-  padding: 15px;
-  margin-bottom: 10px;
+  padding: 6px;
+  margin-bottom: 4px;
 }
 
 .card h2 {
@@ -1591,7 +1602,7 @@ header p {
 }
 
 .result-section {
-  margin-bottom: 15px;
+  margin-bottom: 10px;
 }
 
 .result-display {
@@ -1604,13 +1615,12 @@ header p {
   display: flex;
   align-items: baseline;
   gap: 12px;
-  margin-bottom: 12px;
-  padding-bottom: 12px;
+  padding-bottom: 6px;
   border-bottom: 2px solid #30363d;
 }
 
 .result-word {
-  font-size: 28px;
+  font-size: 22px;
   font-weight: bold;
   color: #58a6ff;
   margin: 0;
@@ -1703,6 +1713,45 @@ header p {
 
 .history-card {
   background: #161b22;
+}
+
+.history-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+}
+
+.history-header h2 {
+  margin: 0;
+}
+
+.btn-clear-history {
+  padding: 6px 12px;
+  font-size: 13px;
+  background: transparent;
+  border: 1px solid #30363d;
+  color: #8b949e;
+  cursor: pointer;
+  border-radius: 4px;
+  transition: all 0.2s;
+}
+
+.btn-clear-history:hover {
+  color: #f85149;
+  border-color: #f85149;
+  background: rgba(248, 81, 73, 0.1);
+}
+
+.github-dark.light-theme .btn-clear-history {
+  border-color: #d0d7de;
+  color: #666666;
+}
+
+.github-dark.light-theme .btn-clear-history:hover {
+  color: #cc0000;
+  border-color: #cc0000;
+  background: rgba(204, 0, 0, 0.1);
 }
 
 .history-list {
