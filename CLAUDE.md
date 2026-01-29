@@ -44,7 +44,13 @@ npm run build    # 构建生产版本（输出到 dist/）
 4. 结果缓存在 Map 中，持久化到 uTools 数据库，添加到历史记录（最多 20 条）
 5. 更新学习统计
 
-### 关键技术细节
+## uTools API
+
+本项目中使用的 uTools API 参考文档：[utools-api-types.md](src/utools-api-types.md)
+
+官方文档：https://www.u.tools/docs/developer/api.html
+
+## 关键技术细节
 
 **数据持久化** - 所有存储数据使用 uTools Database API，使用特定 ID：
 - `english_phonetic_api_config` - API 配置
