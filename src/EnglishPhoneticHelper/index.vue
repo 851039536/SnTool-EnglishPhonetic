@@ -2,7 +2,6 @@
   <div class="github-dark" :class="{ 'light-theme': !isDarkMode }">
     <div class="container">
       <header>
-        <h1>🎧 英语谐音助手 v1.4</h1>
         <p>使用 AI 生成谐音帮助记忆单词发音与含义</p>
         <div class="header-buttons">
           <button @click="toggleTheme" class="btn-config" title="切换主题">
@@ -1349,7 +1348,7 @@ header p {
 }
 
 .btn-config {
-  padding: 8px 12px;
+  padding: 0px 12px;
   font-size: 18px;
   border-radius: 6px;
   border: 1px solid #30363d;
