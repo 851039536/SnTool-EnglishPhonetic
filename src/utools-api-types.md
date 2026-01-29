@@ -62,6 +62,58 @@ window.utools.screenColorPick(({ hex, rgb }) => {
 });
 ```
 
+## 常用 API 快速参考
+
+### 数据库操作（Database API）
+```js
+// 保存/更新文档
+window.utools.db.put({
+  _id: 'unique_id',
+  data: { /* 任意数据 */ }
+})
+
+// 获取文档
+window.utools.db.get('unique_id').then(doc => {
+  console.log(doc.data)
+})
+
+// 删除文档
+window.utools.db.remove('unique_id')
+
+// 获取所有文档
+window.utools.db.allDocs().then(docs => {
+  console.log(docs)
+})
+```
+
+### 窗口控制
+```js
+window.utools.hideMainWindow()      // 隐藏主窗口
+window.utools.showMainWindow()      // 显示主窗口
+window.utools.outPlugin()           // 退出插件
+```
+
+### 剪贴板操作
+```js
+window.utools.copyText(text)        // 写入文本到剪贴板
+const text = window.utools.copyText() // 读取剪贴板文本
+```
+
+### 通知
+```js
+window.utools.showNotification('消息内容')
+```
+
+### 插件入口
+```js
+// 监听插件进入
+window.utools.onPluginEnter((action) => {
+  // action.code - 功能代码
+  // action.payload - 传入的数据
+  // action.type - 进入方式 (text/img/files等)
+})
+```
+
 ## `electron` 模块代码提示
 
 引入此类型文件后，支持在 cjs 模式下也提供定制化的 `electron` 模块 api 提示
