@@ -202,7 +202,7 @@
       <!-- 历史记录 -->
       <div v-if="history.length > 0" class="card history-card">
         <div class="history-header">
-          <h2>📚 历史记录</h2>
+          <h3>📚 历史记录</h3>
           <button @click="clearHistory" class="btn-clear-history" title="清空历史">🗑️ 清空</button>
         </div>
         <div class="history-list">
@@ -1032,12 +1032,6 @@ header {
   padding-top: 50px;
 }
 
-header h1 {
-  font-size: 24px;
-  margin-bottom: 8px;
-  color: #58a6ff;
-}
-
 header p {
   color: #8b949e;
   font-size: 16px;
@@ -1048,10 +1042,6 @@ header p {
 .github-dark.light-theme {
   background-color: #ffffff;
   color: #333333;
-}
-
-.github-dark.light-theme header h1 {
-  color: #0066cc;
 }
 
 .github-dark.light-theme header p {
@@ -1726,7 +1716,7 @@ header p {
 }
 
 .btn-clear-history {
-  padding: 6px 12px;
+  padding: 2px 12px;
   font-size: 13px;
   background: transparent;
   border: 1px solid #30363d;
@@ -1790,7 +1780,7 @@ header p {
 }
 
 .history-delete {
-  padding: 4px 8px;
+  padding: 0px 14px;
   background: transparent;
   border: 1px solid #30363d;
   color: #8b949e;
