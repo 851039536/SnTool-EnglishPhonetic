@@ -228,7 +228,6 @@ const isFromUtools = ref(false);
 const isDarkMode = ref(true); // 深浅主题
 const supportsAudio = ref(true); // 是否支持音频播放
 let debounceTimer = null;
-const wordCache = ref(new Map());
 const inputError = ref('');
 
 const showApiConfig = ref(false);
@@ -552,10 +551,11 @@ async function generate() {
       return;
     }
 
-    // 检查缓存
-    const cached = wordCache.value.get(w.toLowerCase());
-    if (cached) {
-      result.value = cached;
+    // 检查数据库缓存
+    const cacheKey = `english_phonetic_word_${w.toLowerCase()}`;
+    const cached = window.utools.db.get(cacheKey);
+    if (cached && cached.data) {
+      result.value = cached.data;
       return;
     }
 
@@ -604,9 +604,12 @@ async function generate() {
       example: parsed.example || '' // 添加例句
     };
 
-    // 存入缓存
-    wordCache.value.set(w.toLowerCase(), result.value);
-    saveCache();
+    // 存入数据库缓存
+    window.utools.db.put({
+      _id: cacheKey,
+      data: result.value,
+      timestamp: Date.now()
+    });
 
     // 更新学习统计
     updateStats(result.value.word);
@@ -764,36 +767,6 @@ function loadHistory() {
     }
   } catch (e) {
     console.error('加载历史记录失败:', e);
-  }
-}
-
-// 保存缓存到本地存储
-function saveCache() {
-  try {
-    // 将 Map 转换为数组，并确保每个值都是纯对象（非 Vue ref）
-    const cacheArray = Array.from(wordCache.value.entries()).map(([key, value]) => {
-      // 如果 value 是 ref 对象，解包它；否则直接使用
-      const data = value && typeof value === 'object' && 'value' in value ? value.value : value;
-      return [key, JSON.parse(JSON.stringify(data))];
-    });
-    window.utools.db.put({
-      _id: 'english_phonetic_cache',
-      data: cacheArray
-    });
-  } catch (e) {
-    console.error('保存缓存失败:', e);
-  }
-}
-
-// 从本地存储加载缓存
-function loadCache() {
-  try {
-    const saved = window.utools.db.get('english_phonetic_cache');
-    if (saved && saved.data && Array.isArray(saved.data)) {
-      wordCache.value = new Map(saved.data);
-    }
-  } catch (e) {
-    console.error('加载缓存失败:', e);
   }
 }
 
@@ -961,7 +934,6 @@ watch(word, (newValue) => {
 onMounted(() => {
   loadApiConfig();
   loadHistory();
-  loadCache();
   loadStats();
   // 加载主题设置
   const theme = localStorage.getItem('english_phonetic_theme');
