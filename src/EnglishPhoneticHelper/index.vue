@@ -8,12 +8,8 @@
           <button @click="toggleTheme" class="btn-config" title="切换主题">
             {{ isDarkMode ? '☀️' : '🌙' }}
           </button>
-          <button @click="toggleApiConfig" class="btn-config" title="API配置">
-            ⚙️
-          </button>
-          <button @click="toggleStats" class="btn-config" title="学习统计">
-            📊
-          </button>
+          <button @click="toggleApiConfig" class="btn-config" title="API配置">⚙️</button>
+          <button @click="toggleStats" class="btn-config" title="学习统计">📊</button>
         </div>
       </header>
 
@@ -61,7 +57,7 @@
                 <span class="detail-value">{{ stats.avgLearningTime }}</span>
               </div>
             </div>
-            <button @click="resetStats" class="btn btn-outline" style="width: 100%; margin-top: 15px;">重置统计</button>
+            <button @click="resetStats" class="btn btn-outline" style="width: 100%; margin-top: 15px">重置统计</button>
           </div>
         </div>
       </div>
@@ -88,13 +84,17 @@
             </div>
             <div class="form-group">
               <label>API 端点</label>
-              <input v-model="apiConfig.endpoint" type="text" class="input"
-                placeholder="https://api.example.com/v1/chat/completions" />
+              <input
+                v-model="apiConfig.endpoint"
+                type="text"
+                class="input"
+                placeholder="https://api.example.com/v1/chat/completions"
+              />
               <span class="input-tip">支持 OpenAI 兼容格式的接口</span>
             </div>
             <div class="form-group">
               <label>API Key</label>
-              <input v-model="apiConfig.apiKey" type="password" class="input" placeholder="sk-..." />
+              <input v-model="apiConfig.apiKey" type="text" class="input" placeholder="sk-..." />
             </div>
             <div class="form-group">
               <label>模型名称</label>
@@ -112,8 +112,14 @@
         <div class="input-group">
           <div class="form-group">
             <label>英文单词</label>
-            <input v-model="word" @keyup.enter="generate" @input="validateInput" class="input"
-              placeholder="例如：apple、wonderful、beautiful;输入完成后将自动翻译..." maxlength="50" />
+            <input
+              v-model="word"
+              @keyup.enter="generate"
+              @input="validateInput"
+              class="input"
+              placeholder="例如：apple、wonderful、beautiful;输入完成后将自动翻译..."
+              maxlength="50"
+            />
             <span v-if="inputError" class="input-error">{{ inputError }}</span>
             <span v-else class="input-tip">支持中英文输入，最多50个字符</span>
           </div>
@@ -136,9 +142,7 @@
             <div class="result-header-line">
               <span class="result-word">{{ result.word }}</span>
               <span class="result-phonetic">{{ result.phonetic }}</span>
-              <button @click="speakWord" class="btn-speak" :disabled="!supportsAudio" title="播放发音">
-                🔊
-              </button>
+              <button @click="speakWord" class="btn-speak" :disabled="!supportsAudio" title="播放发音">🔊</button>
             </div>
 
             <div class="result-item">
@@ -157,8 +161,11 @@
                 <div class="pinyin-box">
                   {{ result.phoneticMnemonic }}
                 </div>
-                <button @click="copyPhonetic(result.phoneticMnemonic)" class="copy-btn"
-                  :class="{ copied: copiedPhonetic }">
+                <button
+                  @click="copyPhonetic(result.phoneticMnemonic)"
+                  class="copy-btn"
+                  :class="{ copied: copiedPhonetic }"
+                >
                   {{ copiedPhonetic ? '✓' : '📋' }}
                 </button>
               </div>
@@ -200,9 +207,7 @@
           <div v-for="(item, index) in history" :key="index" class="history-item" @click="loadFromHistory(item)">
             <div class="history-word">{{ item.word }}</div>
             <div class="history-meaning">{{ item.meaning }}</div>
-            <button @click.stop="removeFromHistory(index)" class="history-delete" title="删除">
-              ×
-            </button>
+            <button @click.stop="removeFromHistory(index)" class="history-delete" title="删除">×</button>
           </div>
         </div>
       </div>
@@ -463,7 +468,7 @@ async function generate() {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': `Bearer ${apiConfig.value.apiKey}`
+        Authorization: `Bearer ${apiConfig.value.apiKey}`
       },
       body: JSON.stringify({
         model: apiConfig.value.model,
@@ -517,7 +522,6 @@ async function generate() {
       pronunciation: result.value.pronunciation,
       example: result.value.example
     });
-
   } catch (e) {
     error.value = 'AI 生成失败：' + (e.message || '未知错误');
   } finally {
@@ -607,7 +611,7 @@ function clearResult() {
 
 // 添加到历史记录
 function addToHistory(item) {
-  const exists = history.value.some(h => h.word === item.word);
+  const exists = history.value.some((h) => h.word === item.word);
   if (!exists) {
     history.value.unshift(item);
     if (history.value.length > 20) {
@@ -713,7 +717,7 @@ function speakWord() {
 function updateStats(word) {
   try {
     // 验证 word 是否存在于学习记录中
-    const record = stats.value.learningRecords.find(r => r.word === word);
+    const record = stats.value.learningRecords.find((r) => r.word === word);
 
     if (record) {
       // 已学過此单词，丢増 count（複習次數）
@@ -871,44 +875,48 @@ onUnmounted(() => {
 });
 
 // 监听 enterAction 变化,处理 uTools 输入
-watch(() => props.enterAction, (action) => {
-  if (!action || !action.payload) {
-    return;
-  }
+watch(
+  () => props.enterAction,
+  (action) => {
+    if (!action || !action.payload) {
+      return;
+    }
 
-  // 每次进入时重新加载配置,确保数据不丢失
-  loadApiConfig();
+    // 每次进入时重新加载配置,确保数据不丢失
+    loadApiConfig();
 
-  let text = '';
+    let text = '';
 
-  // 处理 over 类型(从搜索框过来的文本)
-  if (action.type === 'over') {
-    if (typeof action.payload === 'string') {
+    // 处理 over 类型(从搜索框过来的文本)
+    if (action.type === 'over') {
+      if (typeof action.payload === 'string') {
+        text = action.payload;
+      } else if (action.payload.text) {
+        text = action.payload.text;
+      }
+    }
+    // 处理直接输入的情况
+    else if (typeof action.payload === 'string') {
       text = action.payload;
     } else if (action.payload.text) {
       text = action.payload.text;
     }
-  }
-  // 处理直接输入的情况
-  else if (typeof action.payload === 'string') {
-    text = action.payload;
-  } else if (action.payload.text) {
-    text = action.payload.text;
-  }
 
-  // 如果获取到文本,填充并翻译
-  if (text.trim()) {
-    // 先设置标记
-    isFromUtools.value = true;
-    // 使用 nextTick 确保在下一个 tick 设置值,这样 watch 能正确触发
-    nextTick(() => {
-      word.value = text.trim();
-    });
+    // 如果获取到文本,填充并翻译
+    if (text.trim()) {
+      // 先设置标记
+      isFromUtools.value = true;
+      // 使用 nextTick 确保在下一个 tick 设置值,这样 watch 能正确触发
+      nextTick(() => {
+        word.value = text.trim();
+      });
+    }
+  },
+  {
+    immediate: true,
+    deep: true
   }
-}, {
-  immediate: true,
-  deep: true
-});
+);
 </script>
 
 <style scoped>
