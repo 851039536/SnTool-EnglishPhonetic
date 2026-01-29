@@ -108,10 +108,9 @@
 
       <!-- 输入区域 -->
       <div class="card">
-        <h2>✍️ 输入英文单词</h2>
         <div class="input-group">
           <div class="form-group">
-            <label>英文单词</label>
+            <label>✍️ 输入英文单词</label>
             <input
               v-model="word"
               @keyup.enter="generate"
@@ -1421,7 +1420,7 @@ header p {
 }
 
 .btn {
-  padding: 10px 16px;
+  padding: 0px 10px;
   font-size: 14px;
   border-radius: 6px;
   border: 1px solid #30363d;
@@ -1480,7 +1479,7 @@ header p {
 .button-group {
   display: flex;
   gap: 8px;
-  margin-top: 15px;
+  margin-top: 10px;
 }
 
 .config-modal {
@@ -1608,7 +1607,7 @@ header p {
 .result-display {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 4px;
 }
 
 .result-header-line {
