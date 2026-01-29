@@ -101,6 +101,7 @@
             </div>
             <button @click="saveApiConfig" class="btn btn-primary">保存配置</button>
             <span v-if="configSaved" class="save-tip">✓ 已保存</span>
+            <span v-if="configError" class="input-error">{{ configError }}</span>
           </div>
         </div>
       </div>
@@ -234,6 +235,7 @@ const showApiConfig = ref(false);
 const showStats = ref(false);
 const selectedPreset = ref('');
 const configSaved = ref(false);
+const configError = ref(''); // 配置相关的错误提示
 let isLoadingConfig = false; // 标记是否正在加载配置，防止触发 applyPreset
 
 // API 预设配置（每个预设包含 endpoint, apiKey, model）
@@ -348,9 +350,9 @@ function applyPreset() {
   console.log('applyPreset - 切换预设:', selectedPreset.value);
   // 如果切换到"自定义"，提示用户
   if (!selectedPreset.value) {
-    error.value = '请选择一个预设，自定义功能暂不可用';
+    configError.value = '请选择一个预设，自定义功能暂不可用';
     setTimeout(() => {
-      error.value = '';
+      configError.value = '';
     }, 2000);
     return;
   }
@@ -361,11 +363,14 @@ function applyPreset() {
 // 保存 API 配置
 function saveApiConfig() {
   try {
+    // 清空之前的错误提示
+    configError.value = '';
+
     // 如果没有选中预设，提示用户先选择预设
     if (!selectedPreset.value) {
-      error.value = '请先选择一个预设';
+      configError.value = '请先选择一个预设';
       setTimeout(() => {
-        error.value = '';
+        configError.value = '';
       }, 2000);
       return;
     }
@@ -404,7 +409,7 @@ function saveApiConfig() {
     }, 2000);
   } catch (e) {
     console.error('saveApiConfig - 保存失败:', e);
-    error.value = '保存配置失败';
+    configError.value = '保存配置失败';
   }
 }
 
@@ -605,9 +610,11 @@ async function generate() {
     };
 
     // 存入数据库缓存
+    // 将 ref 对象转换为纯对象，避免克隆错误
+    const plainResult = JSON.parse(JSON.stringify(result.value));
     window.utools.db.put({
       _id: cacheKey,
-      data: result.value,
+      data: plainResult,
       timestamp: Date.now()
     });
 
