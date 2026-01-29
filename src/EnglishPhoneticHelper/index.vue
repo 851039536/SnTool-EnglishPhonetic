@@ -85,7 +85,7 @@
             <div class="form-group">
               <label>API 端点</label>
               <input
-                v-model="apiConfig.endpoint"
+                v-model="currentPresetConfig.endpoint"
                 type="text"
                 class="input"
                 placeholder="https://api.example.com/v1/chat/completions"
@@ -94,11 +94,11 @@
             </div>
             <div class="form-group">
               <label>API Key</label>
-              <input v-model="apiConfig.apiKey" type="text" class="input" placeholder="sk-..." />
+              <input v-model="currentPresetConfig.apiKey" type="text" class="input" placeholder="sk-..." />
             </div>
             <div class="form-group">
               <label>模型名称</label>
-              <input v-model="apiConfig.model" type="text" class="input" placeholder="gpt-3.5-turbo" />
+              <input v-model="currentPresetConfig.model" type="text" class="input" placeholder="gpt-3.5-turbo" />
             </div>
             <button @click="saveApiConfig" class="btn btn-primary">保存配置</button>
             <span v-if="configSaved" class="save-tip">✓ 已保存</span>
@@ -235,12 +235,37 @@ const inputError = ref('');
 const showApiConfig = ref(false);
 const showStats = ref(false);
 const selectedPreset = ref('');
-const apiConfig = ref({
-  endpoint: '',
-  apiKey: '',
-  model: 'gpt-3.5-turbo'
-});
 const configSaved = ref(false);
+let isLoadingConfig = false; // 标记是否正在加载配置，防止触发 applyPreset
+
+// API 预设配置（每个预设包含 endpoint, apiKey, model）
+const presets = ref({
+  openai: {
+    endpoint: 'https://api.openai.com/v1/chat/completions',
+    apiKey: '',
+    model: 'gpt-3.5-turbo'
+  },
+  qwen: {
+    endpoint: 'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions',
+    apiKey: '',
+    model: 'qwen-turbo'
+  },
+  deepseek: {
+    endpoint: 'https://api.deepseek.com/v1/chat/completions',
+    apiKey: '',
+    model: 'deepseek-chat'
+  },
+  zhipu: {
+    endpoint: 'https://open.bigmodel.cn/api/paas/v4/chat/completions',
+    apiKey: '',
+    model: 'glm-4-flash'
+  },
+  kimi: {
+    endpoint: 'https://api.moonshot.cn/v1/chat/completions',
+    apiKey: '',
+    model: 'moonshot-v1-8k'
+  }
+});
 
 // 学习统计数据
 const stats = ref({
@@ -275,29 +300,13 @@ const lastStudyTime = computed(() => {
   return days + '天前';
 });
 
-// API 预设配置
-const presets = {
-  openai: {
-    endpoint: 'https://api.openai.com/v1/chat/completions',
-    model: 'gpt-3.5-turbo'
-  },
-  qwen: {
-    endpoint: 'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions',
-    model: 'qwen-turbo'
-  },
-  deepseek: {
-    endpoint: 'https://api.deepseek.com/v1/chat/completions',
-    model: 'deepseek-chat'
-  },
-  zhipu: {
-    endpoint: 'https://open.bigmodel.cn/api/paas/v4/chat/completions',
-    model: 'glm-4-flash'
-  },
-  kimi: {
-    endpoint: 'https://api.moonshot.cn/v1/chat/completions',
-    model: 'moonshot-v1-8k'
+// 计算属性 - 获取当前选中预设的配置
+const currentPresetConfig = computed(() => {
+  if (!selectedPreset.value) {
+    return { endpoint: '', apiKey: '', model: '' };
   }
-};
+  return presets.value[selectedPreset.value] || { endpoint: '', apiKey: '', model: '' };
+});
 
 // 接收来自 App.vue 的 enterAction prop
 const props = defineProps({
@@ -309,7 +318,7 @@ const props = defineProps({
 
 // 计算属性
 const isApiConfigured = computed(() => {
-  return apiConfig.value.endpoint && apiConfig.value.apiKey;
+  return currentPresetConfig.value.endpoint && currentPresetConfig.value.apiKey;
 });
 
 // 切换主题
@@ -333,50 +342,140 @@ function toggleStats() {
 
 // 应用预设
 function applyPreset() {
-  if (selectedPreset.value && presets[selectedPreset.value]) {
-    const preset = presets[selectedPreset.value];
-    apiConfig.value.endpoint = preset.endpoint;
-    apiConfig.value.model = preset.model;
+  // 如果正在加载配置，不应用预设，避免覆盖已保存的配置
+  if (isLoadingConfig) {
+    console.log('applyPreset - 加载配置中，跳过');
+    return;
   }
+  console.log('applyPreset - 切换预设:', selectedPreset.value);
+  // 如果切换到"自定义"，提示用户
+  if (!selectedPreset.value) {
+    error.value = '请选择一个预设，自定义功能暂不可用';
+    setTimeout(() => {
+      error.value = '';
+    }, 2000);
+    return;
+  }
+  // 预设切换后，配置会自动通过 currentPresetConfig 计算属性切换
+  // 不需要重新加载配置
 }
 
 // 保存 API 配置
 function saveApiConfig() {
   try {
-    const config = {
-      ...apiConfig.value,
-      preset: selectedPreset.value
-    };
-    // 使用 uTools 数据库存储
+    // 如果没有选中预设，提示用户先选择预设
+    if (!selectedPreset.value) {
+      error.value = '请先选择一个预设';
+      setTimeout(() => {
+        error.value = '';
+      }, 2000);
+      return;
+    }
+
+    console.log('saveApiConfig - 保存配置前 presets.value:', JSON.stringify(presets.value));
+    console.log('saveApiConfig - 当前预设配置:', {
+      preset: selectedPreset.value,
+      endpoint: presets.value[selectedPreset.value].endpoint,
+      apiKey: presets.value[selectedPreset.value].apiKey,
+      model: presets.value[selectedPreset.value].model
+    });
+
+    // 将 Vue 响应式对象转换为普通对象
+    const plainPresets = JSON.parse(JSON.stringify(presets.value));
+
+    // 保存所有预设的配置
     window.utools.db.put({
       _id: 'english_phonetic_api_config',
-      data: config
+      data: plainPresets
     });
+    // 同时保存当前选中的预设
+    window.utools.db.put({
+      _id: 'english_phonetic_selected_preset',
+      data: selectedPreset.value
+    });
+
+    // 立即验证保存是否成功
+    setTimeout(() => {
+      const verify = window.utools.db.get('english_phonetic_api_config');
+      console.log('saveApiConfig - 验证保存结果:', verify);
+    }, 100);
+
     configSaved.value = true;
     setTimeout(() => {
       configSaved.value = false;
     }, 2000);
   } catch (e) {
+    console.error('saveApiConfig - 保存失败:', e);
     error.value = '保存配置失败';
   }
 }
 
 // 加载 API 配置
 function loadApiConfig() {
+  // 防止重复调用
+  if (isLoadingConfig) {
+    return;
+  }
+
   try {
-    // 从 uTools 数据库读取
-    const saved = window.utools.db.get('english_phonetic_api_config');
-    if (saved && saved.data) {
-      const config = saved.data;
-      apiConfig.value = {
-        endpoint: config.endpoint || '',
-        apiKey: config.apiKey || '',
-        model: config.model || 'gpt-3.5-turbo'
-      };
-      selectedPreset.value = config.preset || '';
+    isLoadingConfig = true; // 开始加载配置
+
+    // 从 uTools 数据库读取所有预设配置
+    const savedPresets = window.utools.db.get('english_phonetic_api_config');
+
+    if (savedPresets && savedPresets.data) {
+      // 检查数据格式：如果是旧格式（扁平结构），需要迁移
+      if (savedPresets.data.preset && !savedPresets.data.openai) {
+        console.log('loadApiConfig - 检测到旧格式数据，进行迁移');
+        // 旧格式：{ endpoint, apiKey, model, preset }
+        // 迁移到新格式
+        const oldPreset = savedPresets.data.preset;
+        if (oldPreset && presets.value[oldPreset]) {
+          presets.value[oldPreset].endpoint = savedPresets.data.endpoint || presets.value[oldPreset].endpoint;
+          presets.value[oldPreset].apiKey = savedPresets.data.apiKey || '';
+          presets.value[oldPreset].model = savedPresets.data.model || presets.value[oldPreset].model;
+          console.log('loadApiConfig - 已迁移旧数据到预设:', oldPreset);
+        }
+        // 删除旧格式数据
+        window.utools.db.remove('english_phonetic_api_config');
+      } else {
+        // 新格式：{ openai: {...}, qwen: {...}, ... }
+        Object.keys(savedPresets.data).forEach((key) => {
+          if (presets.value[key]) {
+            // 保留原有的结构，只更新值
+            presets.value[key].endpoint = savedPresets.data[key].endpoint || presets.value[key].endpoint;
+            presets.value[key].apiKey = savedPresets.data[key].apiKey || '';
+            presets.value[key].model = savedPresets.data[key].model || presets.value[key].model;
+          }
+        });
+      }
     }
+
+    // 读取当前选中的预设
+    const savedPreset = window.utools.db.get('english_phonetic_selected_preset');
+    console.log('loadApiConfig - savedPreset:', savedPreset);
+
+    if (savedPreset && savedPreset.data) {
+      selectedPreset.value = savedPreset.data;
+      console.log('loadApiConfig - 当前预设:', selectedPreset.value);
+    } else if (!selectedPreset.value) {
+      // 如果没有保存的预设且当前没有选中，默认选中第一个预设
+      selectedPreset.value = 'qwen';
+      console.log('loadApiConfig - 使用默认预设: qwen');
+    }
+
+    console.log('loadApiConfig - 最终配置:', {
+      selectedPreset: selectedPreset.value,
+      currentConfig: presets.value[selectedPreset.value]
+    });
+
+    // 使用 setTimeout 延迟重置标记，确保 DOM 更新和事件处理都已完成
+    setTimeout(() => {
+      isLoadingConfig = false;
+    }, 100);
   } catch (e) {
-    console.error('加载配置失败', e);
+    console.error('loadApiConfig - 加载失败:', e);
+    isLoadingConfig = false;
   }
 }
 
@@ -464,14 +563,14 @@ async function generate() {
     isGenerating.value = true;
     error.value = '';
 
-    const response = await fetch(apiConfig.value.endpoint, {
+    const response = await fetch(currentPresetConfig.value.endpoint, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${apiConfig.value.apiKey}`
+        Authorization: `Bearer ${currentPresetConfig.value.apiKey}`
       },
       body: JSON.stringify({
-        model: apiConfig.value.model,
+        model: currentPresetConfig.value.model,
         messages: [
           {
             role: 'user',
