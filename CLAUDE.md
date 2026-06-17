@@ -49,7 +49,6 @@ npm run build    # 构建生产版本（输出到 dist/）
 2. 输入触发 1.5 秒防抖自动翻译（来自 uTools 则立即执行）
 3. 通过 OpenAI 兼容端点调用 AI API
 4. 结果缓存在 Map 中，持久化到 uTools 数据库，添加到历史记录（最多 20 条）
-5. 更新学习统计
 
 ## uTools API
 
@@ -64,7 +63,6 @@ npm run build    # 构建生产版本（输出到 dist/）
 - `english_phonetic_api_config` - API 配置
 - `english_phonetic_history` - 查询历史（最多 20 条）
 - `english_phonetic_cache` - 单词结果缓存（Map 转为数组）
-- `english_phonetic_stats` - 学习统计
 
 API 配置 - 支持带预设的 OpenAI 兼容端点：
 
@@ -75,7 +73,7 @@ API 配置 - 支持带预设的 OpenAI 兼容端点：
 
 输入验证 - 仅允许中文字符、英文字母、空格、连字符；最多 50 个字符
 
-主题支持 - 深色（GitHub Dark）和浅色主题，存储在 localStorage 中（非 uTools 数据库）
+主题支持 - 固定亮色主题（.app-theme 类）
 
 ## 重要约束
 

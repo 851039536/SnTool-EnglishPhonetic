@@ -12,28 +12,43 @@ body {
 
 // ---- 亮色主题（默认） ----
 .app-theme {
+  // 背景层次
   --b3-theme-background: #ffffff;
   --b3-theme-surface: #f6f8fa;
-  --b3-theme-surface-variant: #eaeef2;
-  --b3-theme-primary: #0066cc;
-  --b3-theme-primary-light: #0099ff;
-  --b3-theme-primary-lightest: rgba(0, 102, 204, 0.2);
-  --b3-theme-on-background: #333333;
-  --b3-theme-on-surface: #666666;
-  --b3-theme-on-surface-variant: #666666;
-  --b3-border-color: #d0d7de;
-  --b3-theme-error: #cc0000;
-  --b3-theme-error-bg: #ffcccc;
-  --b3-theme-error-border: #ff6666;
-  --b3-theme-success: #006600;
-  --b3-theme-success-bg: #0066cc;
-  --b3-theme-success-border: #0099ff;
+  --b3-theme-surface-variant: #f0f3f6;
+
+  // 主色
+  --b3-theme-primary: #0969da;
+  --b3-theme-primary-light: #0550ae;
+  --b3-theme-primary-lightest: rgba(9, 105, 218, 0.15);
+
+  // 文本
+  --b3-theme-on-background: #1f2328;
+  --b3-theme-on-background-strong: #1f2328;
+  --b3-theme-on-surface: #656d76;
+  --b3-theme-on-surface-variant: #6e7781;
+
+  // 边框
+  --b3-border-color: #d1d9e0;
+  --b3-border-hover: #0969da;
+
+  // 状态色
+  --b3-theme-error: #cf222e;
+  --b3-theme-error-bg: #ffebe9;
+  --b3-theme-error-border: #cf222e;
+  --b3-theme-success: #1a7f37;
+  --b3-theme-success-bg: #1a7f37;
+  --b3-theme-success-border: #1a7f37;
   --b3-theme-success-text: #ffffff;
+  --b3-theme-success-lightest: #dafbe1;
+
+  // 组件
   --b3-overlay-bg: rgba(0, 0, 0, 0.4);
-  --b3-gradient-result: linear-gradient(135deg, #f6f8fa 0%, #ffffff 100%);
-  --b3-theme-on-background-strong: #24292f;
-  --b3-border-hover: #0066cc;
-  --b3-btn-hover-bg: #eaeef2;
+  --b3-btn-hover-bg: #f3f4f6;
   --b3-input-bg: #ffffff;
-  --b3-copy-btn-bg: #f6f8fa;
+
+  // 标签/徽章
+  --b3-tag-bg: #ddf4ff;
+  --b3-tag-color: #0969da;
+  --b3-badge-bg: #eaeef2;
 }
