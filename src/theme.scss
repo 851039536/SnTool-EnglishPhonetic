@@ -1,0 +1,71 @@
+@use 'variables' as *;
+
+// ============================================================
+// 全局基础样式 + CSS 自定义属性（主题变量）
+// ============================================================
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+// ---- 暗色主题（默认） ----
+.github-dark {
+  --b3-theme-background: #0d1117;
+  --b3-theme-surface: #161b22;
+  --b3-theme-surface-variant: #21262d;
+  --b3-theme-primary: #58a6ff;
+  --b3-theme-primary-light: #79c0ff;
+  --b3-theme-primary-lightest: rgba(88, 166, 255, 0.2);
+  --b3-theme-on-background: #c9d1d9;
+  --b3-theme-on-surface: #8b949e;
+  --b3-theme-on-surface-variant: #6b7280;
+  --b3-border-color: #30363d;
+  --b3-theme-error: #f85149;
+  --b3-theme-error-bg: #3d1f1a;
+  --b3-theme-error-border: #8b2c2c;
+  --b3-theme-success: #3fb950;
+  --b3-theme-success-bg: #238636;
+  --b3-theme-success-border: #2ea043;
+  --b3-theme-success-text: #aaffc9;
+  --b3-overlay-bg: rgba(0, 0, 0, 0.6);
+  --b3-gradient-result: linear-gradient(135deg, #161b22 0%, #0d1117 100%);
+  --b3-gradient-progress: linear-gradient(90deg, #58a6ff, #79c0ff);
+  --b3-theme-on-background-strong: #c9d1d9;
+  --b3-border-hover: #58a6ff;
+  --b3-btn-hover-bg: #30363d;
+  --b3-stat-hover-bg: #161b22;
+  --b3-input-bg: #0d1117;
+  --b3-copy-btn-bg: #21262d;
+}
+
+// ---- 亮色主题覆盖 ----
+.github-dark.light-theme {
+  --b3-theme-background: #ffffff;
+  --b3-theme-surface: #f6f8fa;
+  --b3-theme-surface-variant: #eaeef2;
+  --b3-theme-primary: #0066cc;
+  --b3-theme-primary-light: #0099ff;
+  --b3-theme-primary-lightest: rgba(0, 102, 204, 0.2);
+  --b3-theme-on-background: #333333;
+  --b3-theme-on-surface: #666666;
+  --b3-theme-on-surface-variant: #666666;
+  --b3-border-color: #d0d7de;
+  --b3-theme-error: #cc0000;
+  --b3-theme-error-bg: #ffcccc;
+  --b3-theme-error-border: #ff6666;
+  --b3-theme-success: #006600;
+  --b3-theme-success-bg: #0066cc;
+  --b3-theme-success-border: #0099ff;
+  --b3-theme-success-text: #ffffff;
+  --b3-overlay-bg: rgba(0, 0, 0, 0.4);
+  --b3-gradient-result: linear-gradient(135deg, #f6f8fa 0%, #ffffff 100%);
+  --b3-gradient-progress: linear-gradient(90deg, #0066cc, #0099ff);
+  --b3-theme-on-background-strong: #24292f;
+  --b3-border-hover: #0066cc;
+  --b3-btn-hover-bg: #eaeef2;
+  --b3-stat-hover-bg: #eaeef2;
+  --b3-input-bg: #ffffff;
+  --b3-copy-btn-bg: #f6f8fa;
+}

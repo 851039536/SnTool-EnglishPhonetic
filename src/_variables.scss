@@ -1,0 +1,24 @@
+// ============================================================
+// 设计 Token - Codex 风格
+// ============================================================
+
+// ---- SCSS 编译期变量 ----
+
+// 圆角
+$vp-radius: 6px;
+$radius-sm: 4px;
+$radius-md: 8px;
+$radius-lg: 12px;
+$radius-full: 9999px;
+
+// 间距
+$spacing-xs: 4px;
+$spacing-sm: 8px;
+$spacing-md: 12px;
+$spacing-lg: 16px;
+
+// 等宽字体
+$vp-mono: 'Cascadia Code', 'Fira Code', 'JetBrains Mono', monospace;
+
+// 动画
+$vp-transition: 0.12s;
