@@ -147,6 +147,8 @@
 <script setup>
 import { ref, computed, onMounted, watch, nextTick, onUnmounted } from 'vue';
 import { COMMON_ICONS } from '@/config/icons';
+import { callAI } from '@/services/api';
+import { loadFromCache, saveToCache, buildCacheKey } from '@/services/cache';
 const icons = COMMON_ICONS;
 const word = ref(''); const result = ref(null); const error = ref(''); const history = ref([]);
 const copiedPhonetic = ref(false); const copiedAll = ref(false); const isGenerating = ref(false);
@@ -218,22 +220,19 @@ async function generate() {
     if (w.length > 50) { error.value = '单词长度不能超过50个字符'; return; }
     if (!/^[a-zA-Z\u4e00-\u9fa5\s-]+$/.test(w)) { error.value = '只允许输入中文、英文字母、空格和连字符'; return; }
     if (!isApiConfigured.value) { error.value = '请先配置 API'; return; }
-    const cacheKey = `english_phonetic_word_${w.toLowerCase()}`;
-    const cached = window.utools.db.get(cacheKey);
-    if (cached && cached.data) { result.value = cached.data; return; }
+    const config = currentPresetConfig.value;
+    const cacheKey = buildCacheKey(config.model, w);
+    const cached = loadFromCache(cacheKey);
+    if (cached) { result.value = cached; return; }
     isGenerating.value = true; error.value = '';
-    const response = await fetch(currentPresetConfig.value.endpoint, {
-      method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${currentPresetConfig.value.apiKey}` },
-      body: JSON.stringify({ model: currentPresetConfig.value.model, messages: [{ role: 'user', content: getPrompt(w) }], temperature: 0.3 })
-    });
-    if (!response.ok) throw new Error(`API 请求失败: ${response.status} ${response.statusText}`);
-    const data = await response.json(); let resultText = (data.choices?.[0]?.message?.content || '').trim();
-    if (resultText.startsWith('```')) resultText = resultText.replace(/```json\n?/g, '').replace(/```\n?/g, '');
-    const parsed = JSON.parse(resultText);
+    const parsed = await callAI(config, getPrompt(w), { temperature: 0.3, maxTokens: 2048 });
     result.value = { word: parsed.word || w, phonetic: parsed.phonetic || '', meaning: parsed.meaning || '', phoneticMnemonic: parsed.phoneticMnemonic || '', pronunciation: parsed.pronunciation || '', example: parsed.example || '' };
-    window.utools.db.put({ _id: cacheKey, data: JSON.parse(JSON.stringify(result.value)), timestamp: Date.now() });
+    saveToCache(cacheKey, JSON.parse(JSON.stringify(result.value)));
     addToHistory({ word: result.value.word, phonetic: result.value.phonetic, meaning: result.value.meaning, phoneticMnemonic: result.value.phoneticMnemonic, pronunciation: result.value.pronunciation, example: result.value.example });
-  } catch (e) { error.value = 'AI 生成失败：' + (e.message || '未知错误'); } finally { isGenerating.value = false; }
+  } catch (e) {
+    if (e instanceof TypeError && e.message.includes('fetch')) { error.value = '网络连接失败，请检查网络'; }
+    else { error.value = e.message || 'AI 生成失败：未知错误'; }
+  } finally { isGenerating.value = false; }
 }
 async function copyPhonetic(text) { try { await navigator.clipboard.writeText(text); copiedPhonetic.value = true; setTimeout(() => { copiedPhonetic.value = false; }, 2000); } catch { error.value = '复制失败'; } }
 async function copyResult() {

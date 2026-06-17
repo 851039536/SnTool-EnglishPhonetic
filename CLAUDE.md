@@ -47,8 +47,9 @@ npm run build    # 构建生产版本（输出到 dist/）
 
 1. 用户输入文本 → 手动输入或来自 uTools 搜索/超级面板
 2. 输入触发 1.5 秒防抖自动翻译（来自 uTools 则立即执行）
-3. 通过 OpenAI 兼容端点调用 AI API
-4. 结果缓存在 Map 中，持久化到 uTools 数据库，添加到历史记录（最多 20 条）
+3. 通过 OpenAI 兼容端点调用 AI API（使用 src/services/api.js 服务）
+4. 结果缓存在 uTools 数据库（通过 src/services/cache.js，支持 TTL 过期）
+5. 添加到历史记录（最多 20 条）
 
 ## uTools API
 
@@ -62,7 +63,7 @@ npm run build    # 构建生产版本（输出到 dist/）
 
 - `english_phonetic_api_config` - API 配置
 - `english_phonetic_history` - 查询历史（最多 20 条）
-- `english_phonetic_cache` - 单词结果缓存（Map 转为数组）
+- `english_phonetic_cache_${model}_${word}` - 单词结果缓存（含 TTL，7 天过期）
 
 API 配置 - 支持带预设的 OpenAI 兼容端点：
 
