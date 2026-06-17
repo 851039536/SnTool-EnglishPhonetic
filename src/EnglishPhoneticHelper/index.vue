@@ -155,10 +155,10 @@ let debounceTimer = null; const inputError = ref('');
 const showApiConfig = ref(false); const selectedPreset = ref('');
 const configSaved = ref(false); const configError = ref(''); let isLoadingConfig = false;
 const presets = ref({
-  qwen: { endpoint: 'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions', apiKey: '', model: 'qwen-turbo' },
-  deepseek: { endpoint: 'https://api.deepseek.com/v1/chat/completions', apiKey: '', model: 'deepseek-chat' },
-  zhipu: { endpoint: 'https://open.bigmodel.cn/api/paas/v4/chat/completions', apiKey: '', model: 'glm-4-flash' },
-  kimi: { endpoint: 'https://api.moonshot.cn/v1/chat/completions', apiKey: '', model: 'moonshot-v1-8k' }
+  qwen: { endpoint: 'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions', apiKey: '', model: 'qwen-plus' },
+  deepseek: { endpoint: 'https://api.deepseek.com/chat/completions', apiKey: '', model: 'deepseek-v4-flash' },
+  zhipu: { endpoint: 'https://open.bigmodel.cn/api/paas/v4/chat/completions', apiKey: '', model: 'glm-4-flash-250414' },
+  kimi: { endpoint: 'https://api.moonshot.cn/v1/chat/completions', apiKey: '', model: 'kimi-k2.6' }
 });
 const currentPresetConfig = computed(() => {
   if (!selectedPreset.value) return { endpoint: '', apiKey: '', model: '' };
