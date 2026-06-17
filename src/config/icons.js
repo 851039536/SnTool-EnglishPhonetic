@@ -4,8 +4,6 @@
  * 浏览可用图标：https://icon-sets.iconify.design/mdi/
  */
 import {
-  mdiWeatherSunny,
-  mdiWeatherNight,
   mdiCogOutline,
   mdiChartBar,
   mdiPencilOutline,
@@ -31,8 +29,6 @@ function toIcon(path) {
 
 /** 通用图标集合 */
 export const COMMON_ICONS = {
-  sun: toIcon(mdiWeatherSunny),
-  moon: toIcon(mdiWeatherNight),
   cog: toIcon(mdiCogOutline),
   chart: toIcon(mdiChartBar),
   pencil: toIcon(mdiPencilOutline),
