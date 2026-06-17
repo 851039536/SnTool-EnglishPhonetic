@@ -5,7 +5,6 @@
  */
 import {
   mdiCogOutline,
-  mdiChartBar,
   mdiPencilOutline,
   mdiVolumeHigh,
   mdiContentCopy,
@@ -30,7 +29,6 @@ function toIcon(path) {
 /** 通用图标集合 */
 export const COMMON_ICONS = {
   cog: toIcon(mdiCogOutline),
-  chart: toIcon(mdiChartBar),
   pencil: toIcon(mdiPencilOutline),
   volumeHigh: toIcon(mdiVolumeHigh),
   contentCopy: toIcon(mdiContentCopy),

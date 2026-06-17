@@ -6,57 +6,9 @@
           <button @click="toggleApiConfig" class="btn-config" title="API配置">
             <Icon :icon="icons.cog" width="18" />
           </button>
-          <button @click="toggleStats" class="btn-config" title="学习统计">
-            <Icon :icon="icons.chart" width="18" />
-          </button>
         </div>
       </header>
-      <!-- 学习统计浮层 -->
-      <div v-show="showStats" class="config-modal">
-        <div class="config-overlay" @click="toggleStats"></div>
-        <div class="config-panel">
-          <div class="config-header">
-            <h2>
-              <Icon :icon="icons.chart" width="20" /> 学习统计
-            </h2>
-            <button @click="toggleStats" class="btn-close">
-              <Icon :icon="icons.close" width="20" />
-            </button>
-          </div>
-          <div class="config-content">
-            <div class="stats-grid">
-              <div class="stat-item">
-                <div class="stat-value">{{ stats.totalWords }}</div>
-                <div class="stat-label">已学单词</div>
-              </div>
-              <div class="stat-item">
-                <div class="stat-value">{{ stats.totalSearches }}</div>
-                <div class="stat-label">查询次数</div>
-              </div>
-              <div class="stat-item">
-                <div class="stat-value">{{ stats.studyDays }}</div>
-                <div class="stat-label">学习天数</div>
-              </div>
-              <div class="stat-item">
-                <div class="stat-value">{{ stats.reviewCount }}</div>
-                <div class="stat-label">复习次数</div>
-              </div>
-            </div>
-            <div class="stat-details">
-              <div class="detail-item"><span class="detail-label">学习进度：</span>
-                <div class="progress-bar">
-                  <div class="progress-fill" :style="{ width: studyProgress + '%' }"></div>
-                </div><span class="detail-value">{{ studyProgress }}%</span>
-              </div>
-              <div class="detail-item"><span class="detail-label">最后学习时间：</span><span class="detail-value">{{
-                lastStudyTime }}</span></div>
-              <div class="detail-item"><span class="detail-label">平均学习时长：</span><span class="detail-value">{{
-                stats.avgLearningTime }}</span></div>
-            </div>
-            <button @click="resetStats" class="btn btn-outline" style="width:100%;margin-top:15px">重置统计</button>
-          </div>
-        </div>
-      </div>
+
       <!-- API 配置浮层 -->
       <div v-show="showApiConfig" class="config-modal">
         <div class="config-overlay" @click="toggleApiConfig"></div>
@@ -206,7 +158,7 @@ const word = ref(''); const result = ref(null); const error = ref(''); const his
 const copiedPhonetic = ref(false); const copiedAll = ref(false); const isGenerating = ref(false);
 const isFromUtools = ref(false); const supportsAudio = ref(true);
 let debounceTimer = null; const inputError = ref('');
-const showApiConfig = ref(false); const showStats = ref(false); const selectedPreset = ref('');
+const showApiConfig = ref(false); const selectedPreset = ref('');
 const configSaved = ref(false); const configError = ref(''); let isLoadingConfig = false;
 const presets = ref({
   openai: { endpoint: 'https://api.openai.com/v1/chat/completions', apiKey: '', model: 'gpt-3.5-turbo' },
@@ -215,14 +167,7 @@ const presets = ref({
   zhipu: { endpoint: 'https://open.bigmodel.cn/api/paas/v4/chat/completions', apiKey: '', model: 'glm-4-flash' },
   kimi: { endpoint: 'https://api.moonshot.cn/v1/chat/completions', apiKey: '', model: 'moonshot-v1-8k' }
 });
-const stats = ref({ totalWords: 0, totalSearches: 0, studyDays: 0, reviewCount: 0, lastStudyTime: '', avgLearningTime: '0分钟', learningRecords: [] });
-const studyProgress = computed(() => stats.value.totalWords === 0 ? 0 : Math.min(100, Math.round((stats.value.totalWords / 100) * 100)));
-const lastStudyTime = computed(() => {
-  if (!stats.value.lastStudyTime) return '无';
-  const diff = Date.now() - new Date(stats.value.lastStudyTime).getTime();
-  const m = Math.floor(diff / 60000), h = Math.floor(diff / 3600000), d = Math.floor(diff / 86400000);
-  if (m < 1) return '刚刚'; if (m < 60) return m + '分钟前'; if (h < 24) return h + '小时前'; return d + '天前';
-});
+
 const currentPresetConfig = computed(() => {
   if (!selectedPreset.value) return { endpoint: '', apiKey: '', model: '' };
   return presets.value[selectedPreset.value] || { endpoint: '', apiKey: '', model: '' };
@@ -230,7 +175,6 @@ const currentPresetConfig = computed(() => {
 const props = defineProps({ enterAction: { type: Object, default: () => ({}) } });
 const isApiConfigured = computed(() => currentPresetConfig.value.endpoint && currentPresetConfig.value.apiKey);
 function toggleApiConfig() { showApiConfig.value = !showApiConfig.value; }
-function toggleStats() { showStats.value = !showStats.value; if (showStats.value) calculateStats(); }
 function applyPreset() {
   if (isLoadingConfig) return;
   if (!selectedPreset.value) { configError.value = '请选择一个预设，自定义功能暂不可用'; setTimeout(() => { configError.value = ''; }, 2000); }
@@ -306,7 +250,6 @@ async function generate() {
     const parsed = JSON.parse(resultText);
     result.value = { word: parsed.word || w, phonetic: parsed.phonetic || '', meaning: parsed.meaning || '', phoneticMnemonic: parsed.phoneticMnemonic || '', pronunciation: parsed.pronunciation || '', example: parsed.example || '' };
     window.utools.db.put({ _id: cacheKey, data: JSON.parse(JSON.stringify(result.value)), timestamp: Date.now() });
-    updateStats(result.value.word);
     addToHistory({ word: result.value.word, phonetic: result.value.phonetic, meaning: result.value.meaning, phoneticMnemonic: result.value.phoneticMnemonic, pronunciation: result.value.pronunciation, example: result.value.example });
   } catch (e) { error.value = 'AI 生成失败：' + (e.message || '未知错误'); } finally { isGenerating.value = false; }
 }
@@ -326,7 +269,7 @@ function exportResult() {
 }
 function clearResult() { result.value = null; word.value = ''; error.value = ''; }
 function addToHistory(item) { if (!history.value.some(h => h.word === item.word)) { history.value.unshift(item); if (history.value.length > 20) history.value.pop(); saveHistory(); } }
-function loadFromHistory(item) { word.value = item.word; result.value = { word: item.word, phonetic: item.phonetic, meaning: item.meaning, phoneticMnemonic: item.phoneticMnemonic || '', pronunciation: item.pronunciation || '', example: item.example || '' }; updateStats(item.word); }
+function loadFromHistory(item) { word.value = item.word; result.value = { word: item.word, phonetic: item.phonetic, meaning: item.meaning, phoneticMnemonic: item.phoneticMnemonic || '', pronunciation: item.pronunciation || '', example: item.example || '' }; }
 function removeFromHistory(index) { history.value.splice(index, 1); saveHistory(); }
 function clearHistory() { if (confirm('确定要清空所有历史记录吗？')) { history.value = []; saveHistory(); } }
 function saveHistory() { try { window.utools.db.put({ _id: 'english_phonetic_history', data: history.value }); } catch (e) { console.error('保存历史失败:', e); } }
@@ -336,28 +279,14 @@ function speakWord() {
   const u = new SpeechSynthesisUtterance(result.value.word); u.lang = 'en-US'; u.rate = 0.9;
   try { window.speechSynthesis.cancel(); window.speechSynthesis.speak(u); } catch { supportsAudio.value = false; }
 }
-function updateStats(w) {
-  try {
-    const r = stats.value.learningRecords.find(x => x.word === w);
-    if (r) { r.count += 1; stats.value.reviewCount += 1; } else { stats.value.learningRecords.push({ word: w, time: new Date().toISOString(), count: 1 }); stats.value.totalWords = stats.value.learningRecords.length; }
-    stats.value.lastStudyTime = new Date().toISOString(); stats.value.totalSearches += 1;
-    const today = new Date().toDateString(), last = stats.value.lastStudyTime ? new Date(stats.value.lastStudyTime).toDateString() : '';
-    if (today !== last) stats.value.studyDays += 1;
-    if (stats.value.totalSearches > 0) { const a = Math.round(stats.value.totalSearches / Math.max(stats.value.studyDays, 1) / 4); stats.value.avgLearningTime = a < 1 ? '1分钟' : a < 60 ? a + '分钟' : Math.round(a / 60) + '小时'; }
-    saveStats();
-  } catch (e) { console.error('更新统计失败:', e); }
-}
-function calculateStats() { stats.value.totalWords = stats.value.learningRecords.length; }
-function resetStats() { if (confirm('确定要重置所有统计数据吗？')) { stats.value = { totalWords: 0, totalSearches: 0, studyDays: 0, reviewCount: 0, lastStudyTime: '', avgLearningTime: '0分钟', learningRecords: [] }; saveStats(); showStats.value = false; } }
-function saveStats() { try { window.utools.db.put({ _id: 'english_phonetic_stats', data: stats.value }); } catch (e) { console.error('保存统计失败:', e); } }
-function loadStats() { try { const s = window.utools.db.get('english_phonetic_stats'); if (s && s.data) stats.value = s.data; } catch (e) { console.error('加载统计失败:', e); } }
+
 watch(word, (v) => {
   if (isFromUtools.value) { isFromUtools.value = false; if (debounceTimer) clearTimeout(debounceTimer); setTimeout(() => { if (isApiConfigured.value && v.trim()) generate(); }, 100); return; }
   if (debounceTimer) clearTimeout(debounceTimer);
   if (!v.trim()) { result.value = null; error.value = ''; return; }
   debounceTimer = setTimeout(() => { if (isApiConfigured.value && v.trim()) generate(); }, 1500);
 });
-onMounted(() => { loadApiConfig(); loadHistory(); loadStats(); });
+onMounted(() => { loadApiConfig(); loadHistory(); });
 onUnmounted(() => { if (debounceTimer) clearTimeout(debounceTimer); });
 watch(() => props.enterAction, (action) => {
   if (!action?.payload) return; loadApiConfig(); let text = '';
@@ -386,12 +315,6 @@ header {
   margin-bottom: 20px;
   position: relative;
   padding-top: 50px;
-}
-
-header p {
-  color: var(--b3-theme-on-surface);
-  font-size: 16px;
-  margin: 0;
 }
 
 .header-buttons {
@@ -424,79 +347,6 @@ header p {
   }
 }
 
-.stats-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 15px;
-  margin-bottom: 20px;
-}
-
-.stat-item {
-  text-align: center;
-  padding: 15px;
-  background: var(--b3-theme-background);
-  border: 1px solid var(--b3-border-color);
-  border-radius: $vp-radius;
-  transition: all $vp-transition;
-
-  &:hover {
-    border-color: var(--b3-border-hover);
-    background: var(--b3-stat-hover-bg);
-  }
-}
-
-.stat-value {
-  font-size: 28px;
-  font-weight: bold;
-  color: var(--b3-theme-primary);
-  margin-bottom: $spacing-xs;
-}
-
-.stat-label {
-  font-size: 12px;
-  color: var(--b3-theme-on-surface);
-}
-
-.stat-details {
-  border-top: 1px solid var(--b3-border-color);
-  padding-top: 15px;
-  margin-top: 15px;
-}
-
-.detail-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 10px;
-  font-size: 13px;
-}
-
-.detail-label {
-  color: var(--b3-theme-on-surface);
-  min-width: 100px;
-  flex-shrink: 0;
-}
-
-.detail-value {
-  color: var(--b3-theme-primary);
-  flex: 1;
-}
-
-.progress-bar {
-  flex: 1;
-  height: 6px;
-  background: var(--b3-border-color);
-  border-radius: 3px;
-  overflow: hidden;
-  margin: 0 10px;
-}
-
-.progress-fill {
-  height: 100%;
-  background: var(--b3-gradient-progress);
-  border-radius: 3px;
-  transition: width $vp-transition;
-}
 
 .example-content {
   flex: 1;
