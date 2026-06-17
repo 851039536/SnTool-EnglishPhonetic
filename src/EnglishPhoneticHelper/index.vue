@@ -25,7 +25,6 @@
               <label>选择预设</label>
               <select v-model="selectedPreset" @change="applyPreset" class="input">
                 <option value="">自定义</option>
-                <option value="openai">OpenAI</option>
                 <option value="qwen">通义千问</option>
                 <option value="deepseek">DeepSeek</option>
                 <option value="zhipu">智谱 GLM</option>
@@ -156,7 +155,6 @@ let debounceTimer = null; const inputError = ref('');
 const showApiConfig = ref(false); const selectedPreset = ref('');
 const configSaved = ref(false); const configError = ref(''); let isLoadingConfig = false;
 const presets = ref({
-  openai: { endpoint: 'https://api.openai.com/v1/chat/completions', apiKey: '', model: 'gpt-3.5-turbo' },
   qwen: { endpoint: 'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions', apiKey: '', model: 'qwen-turbo' },
   deepseek: { endpoint: 'https://api.deepseek.com/v1/chat/completions', apiKey: '', model: 'deepseek-chat' },
   zhipu: { endpoint: 'https://open.bigmodel.cn/api/paas/v4/chat/completions', apiKey: '', model: 'glm-4-flash' },
@@ -189,26 +187,16 @@ function loadApiConfig() {
     isLoadingConfig = true;
     const savedPresets = window.utools.db.get('english_phonetic_api_config');
     if (savedPresets && savedPresets.data) {
-      if (savedPresets.data.preset && !savedPresets.data.openai) {
-        const oldPreset = savedPresets.data.preset;
-        if (oldPreset && presets.value[oldPreset]) {
-          presets.value[oldPreset].endpoint = savedPresets.data.endpoint || presets.value[oldPreset].endpoint;
-          presets.value[oldPreset].apiKey = savedPresets.data.apiKey || '';
-          presets.value[oldPreset].model = savedPresets.data.model || presets.value[oldPreset].model;
+      Object.keys(savedPresets.data).forEach((key) => {
+        if (presets.value[key]) {
+          presets.value[key].endpoint = savedPresets.data[key].endpoint || presets.value[key].endpoint;
+          presets.value[key].apiKey = savedPresets.data[key].apiKey || '';
+          presets.value[key].model = savedPresets.data[key].model || presets.value[key].model;
         }
-        window.utools.db.remove('english_phonetic_api_config');
-      } else {
-        Object.keys(savedPresets.data).forEach((key) => {
-          if (presets.value[key]) {
-            presets.value[key].endpoint = savedPresets.data[key].endpoint || presets.value[key].endpoint;
-            presets.value[key].apiKey = savedPresets.data[key].apiKey || '';
-            presets.value[key].model = savedPresets.data[key].model || presets.value[key].model;
-          }
-        });
-      }
+      });
     }
     const savedPreset = window.utools.db.get('english_phonetic_selected_preset');
-    if (savedPreset && savedPreset.data) selectedPreset.value = savedPreset.data;
+    if (savedPreset && savedPreset.data && presets.value[savedPreset.data]) selectedPreset.value = savedPreset.data;
     else if (!selectedPreset.value) selectedPreset.value = 'qwen';
     setTimeout(() => { isLoadingConfig = false; }, 100);
   } catch (e) { console.error('loadApiConfig - 加载失败:', e); isLoadingConfig = false; }

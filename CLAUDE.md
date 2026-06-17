@@ -66,7 +66,7 @@ npm run build    # 构建生产版本（输出到 dist/）
 
 API 配置 - 支持带预设的 OpenAI 兼容端点：
 
-- OpenAI、DeepSeek、通义千问、智谱 GLM、Moonshot Kimi
+- DeepSeek、通义千问、智谱 GLM、Moonshot Kimi
 - 用户可自定义端点、API Key、模型名称
 
 自动翻译 - 监听 `word` ref，1.5 秒防抖，对来自 uTools 的输入做特殊处理（立即执行）
