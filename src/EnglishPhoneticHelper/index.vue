@@ -3,53 +3,6 @@
     <div class="container">
       <div class="topbar">
         <span class="brand-label">ENGLISH PHONETIC</span>
-        <button @click="toggleApiConfig" class="icon-btn" title="API 配置">
-          <Icon :icon="icons.cog" width="16" />
-        </button>
-      </div>
-
-      <!-- API 配置浮层 -->
-      <div v-show="showApiConfig" class="config-modal">
-        <div class="config-overlay" @click="toggleApiConfig"></div>
-        <div class="config-panel">
-          <div class="config-header">
-            <h2>
-              <Icon :icon="icons.cog" width="18" /> API 配置
-            </h2>
-            <button @click="toggleApiConfig" class="icon-btn" title="关闭">
-              <Icon :icon="icons.close" width="18" />
-            </button>
-          </div>
-          <div class="config-content">
-            <div class="form-group">
-              <label>选择预设</label>
-              <select v-model="selectedPreset" @change="applyPreset" class="input">
-                <option value="">自定义</option>
-                <option value="qwen">通义千问</option>
-                <option value="deepseek">DeepSeek</option>
-                <option value="zhipu">智谱 GLM</option>
-                <option value="kimi">Moonshot Kimi</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label>API 端点</label>
-              <input v-model="currentPresetConfig.endpoint" type="text" class="input mono"
-                placeholder="https://api.example.com/v1/chat/completions" />
-              <span class="input-tip">支持 OpenAI 兼容格式的接口</span>
-            </div>
-            <div class="form-group">
-              <label>API Key</label>
-              <input v-model="currentPresetConfig.apiKey" type="text" class="input mono" placeholder="sk-..." />
-            </div>
-            <div class="form-group">
-              <label>模型名称</label>
-              <input v-model="currentPresetConfig.model" type="text" class="input mono" placeholder="gpt-3.5-turbo" />
-            </div>
-            <button @click="saveApiConfig" class="btn btn-primary">保存配置</button>
-            <span v-if="configSaved" class="save-tip">✓ 已保存</span>
-            <span v-if="configError" class="input-error">{{ configError }}</span>
-          </div>
-        </div>
       </div>
 
       <!-- 输入区域 -->
@@ -61,7 +14,7 @@
             <Icon :icon="icons.refresh" width="12" /> 生成中
           </span>
           <span v-else-if="!isApiConfigured" class="status-badge badge-error">
-            <Icon :icon="icons.alert" width="12" /> 请先配置 API
+            <Icon :icon="icons.alert" width="12" /> 请配置 api.js
           </span>
           <span v-else-if="word.trim()" class="status-badge badge-ready">就绪</span>
           <span v-else class="status-badge badge-idle">输入单词开始</span>
@@ -147,6 +100,7 @@
 <script setup>
 import { ref, computed, onMounted, watch, nextTick, onUnmounted } from 'vue';
 import { COMMON_ICONS } from '@/config/icons';
+import { API_CONFIG } from '@/config/api';
 import { callAI } from '@/services/api';
 import { loadFromCache, saveToCache, buildCacheKey } from '@/services/cache';
 const icons = COMMON_ICONS;
@@ -154,55 +108,8 @@ const word = ref(''); const result = ref(null); const error = ref(''); const his
 const copiedPhonetic = ref(false); const copiedAll = ref(false); const isGenerating = ref(false);
 const isFromUtools = ref(false); const supportsAudio = ref(true);
 let debounceTimer = null; const inputError = ref('');
-const showApiConfig = ref(false); const selectedPreset = ref('');
-const configSaved = ref(false); const configError = ref(''); let isLoadingConfig = false;
-const presets = ref({
-  qwen: { endpoint: 'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions', apiKey: '', model: 'qwen-plus' },
-  deepseek: { endpoint: 'https://api.deepseek.com/chat/completions', apiKey: '', model: 'deepseek-v4-flash' },
-  zhipu: { endpoint: 'https://open.bigmodel.cn/api/paas/v4/chat/completions', apiKey: '', model: 'glm-4-flash-250414' },
-  kimi: { endpoint: 'https://api.moonshot.cn/v1/chat/completions', apiKey: '', model: 'kimi-k2.6' }
-});
-const currentPresetConfig = computed(() => {
-  if (!selectedPreset.value) return { endpoint: '', apiKey: '', model: '' };
-  return presets.value[selectedPreset.value] || { endpoint: '', apiKey: '', model: '' };
-});
 const props = defineProps({ enterAction: { type: Object, default: () => ({}) } });
-const isApiConfigured = computed(() => currentPresetConfig.value.endpoint && currentPresetConfig.value.apiKey);
-function toggleApiConfig() { showApiConfig.value = !showApiConfig.value; }
-function applyPreset() {
-  if (isLoadingConfig) return;
-  if (!selectedPreset.value) { configError.value = '请选择一个预设，自定义功能暂不可用'; setTimeout(() => { configError.value = ''; }, 2000); }
-}
-function saveApiConfig() {
-  try {
-    configError.value = '';
-    if (!selectedPreset.value) { configError.value = '请先选择一个预设'; setTimeout(() => { configError.value = ''; }, 2000); return; }
-    const plainPresets = JSON.parse(JSON.stringify(presets.value));
-    window.utools.db.put({ _id: 'english_phonetic_api_config', data: plainPresets });
-    window.utools.db.put({ _id: 'english_phonetic_selected_preset', data: selectedPreset.value });
-    configSaved.value = true; setTimeout(() => { configSaved.value = false; }, 2000);
-  } catch (e) { console.error('saveApiConfig - 保存失败:', e); configError.value = '保存配置失败'; }
-}
-function loadApiConfig() {
-  if (isLoadingConfig) return;
-  try {
-    isLoadingConfig = true;
-    const savedPresets = window.utools.db.get('english_phonetic_api_config');
-    if (savedPresets && savedPresets.data) {
-      Object.keys(savedPresets.data).forEach((key) => {
-        if (presets.value[key]) {
-          presets.value[key].endpoint = savedPresets.data[key].endpoint || presets.value[key].endpoint;
-          presets.value[key].apiKey = savedPresets.data[key].apiKey || '';
-          presets.value[key].model = savedPresets.data[key].model || presets.value[key].model;
-        }
-      });
-    }
-    const savedPreset = window.utools.db.get('english_phonetic_selected_preset');
-    if (savedPreset && savedPreset.data && presets.value[savedPreset.data]) selectedPreset.value = savedPreset.data;
-    else if (!selectedPreset.value) selectedPreset.value = 'qwen';
-    setTimeout(() => { isLoadingConfig = false; }, 100);
-  } catch (e) { console.error('loadApiConfig - 加载失败:', e); isLoadingConfig = false; }
-}
+const isApiConfigured = computed(() => !!(API_CONFIG.endpoint && API_CONFIG.apiKey));
 function validateInput(event) {
   const value = event.target.value;
   if (value.length > 50) { inputError.value = '单词长度不能超过50个字符'; word.value = value.slice(0, 50); return; }
@@ -219,13 +126,12 @@ async function generate() {
     if (!w) { error.value = ''; result.value = null; return; }
     if (w.length > 50) { error.value = '单词长度不能超过50个字符'; return; }
     if (!/^[a-zA-Z\u4e00-\u9fa5\s-]+$/.test(w)) { error.value = '只允许输入中文、英文字母、空格和连字符'; return; }
-    if (!isApiConfigured.value) { error.value = '请先配置 API'; return; }
-    const config = currentPresetConfig.value;
-    const cacheKey = buildCacheKey(config.model, w);
+    if (!isApiConfigured.value) { error.value = '请配置 src/config/api.js 中的 API Key'; return; }
+    const cacheKey = buildCacheKey(API_CONFIG.model, w);
     const cached = loadFromCache(cacheKey);
     if (cached) { result.value = cached; return; }
     isGenerating.value = true; error.value = '';
-    const parsed = await callAI(config, getPrompt(w), { temperature: 0.3, maxTokens: 2048 });
+    const parsed = await callAI(API_CONFIG, getPrompt(w), { temperature: 0.3, maxTokens: 2048 });
     result.value = { word: parsed.word || w, phonetic: parsed.phonetic || '', meaning: parsed.meaning || '', phoneticMnemonic: parsed.phoneticMnemonic || '', pronunciation: parsed.pronunciation || '', example: parsed.example || '' };
     saveToCache(cacheKey, JSON.parse(JSON.stringify(result.value)));
     addToHistory({ word: result.value.word, phonetic: result.value.phonetic, meaning: result.value.meaning, phoneticMnemonic: result.value.phoneticMnemonic, pronunciation: result.value.pronunciation, example: result.value.example });
@@ -266,10 +172,10 @@ watch(word, (v) => {
   if (!v.trim()) { result.value = null; error.value = ''; return; }
   debounceTimer = setTimeout(() => { if (isApiConfigured.value && v.trim()) generate(); }, 1500);
 });
-onMounted(() => { loadApiConfig(); loadHistory(); });
+onMounted(() => { loadHistory(); });
 onUnmounted(() => { if (debounceTimer) clearTimeout(debounceTimer); });
 watch(() => props.enterAction, (action) => {
-  if (!action?.payload) return; loadApiConfig(); let text = '';
+  if (!action?.payload) return; let text = '';
   if (action.type === 'over') { text = typeof action.payload === 'string' ? action.payload : action.payload.text || ''; }
   else { text = typeof action.payload === 'string' ? action.payload : action.payload.text || ''; }
   if (text.trim()) { isFromUtools.value = true; nextTick(() => { word.value = text.trim(); }); }
@@ -305,7 +211,6 @@ watch(() => props.enterAction, (action) => {
 .topbar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   padding-bottom: $spacing-lg;
   border-bottom: 1px solid var(--b3-border-color);
   margin-bottom: $spacing-lg;
@@ -377,17 +282,6 @@ watch(() => props.enterAction, (action) => {
   &:disabled {
     opacity: 0.4;
     cursor: not-allowed;
-  }
-}
-
-.btn-primary {
-  background: var(--b3-theme-primary);
-  border-color: var(--b3-theme-primary);
-  color: #fff;
-
-  &:hover:not(:disabled) {
-    opacity: 0.9;
-    background: var(--b3-theme-primary);
   }
 }
 
@@ -658,89 +552,5 @@ watch(() => props.enterAction, (action) => {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-/* === API 配置弹窗 === */
-.config-modal {
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.config-overlay {
-  position: absolute;
-  inset: 0;
-  background: var(--b3-overlay-bg);
-  backdrop-filter: blur(4px);
-}
-
-.config-panel {
-  position: relative;
-  background: var(--b3-theme-background);
-  border: 1px solid var(--b3-border-color);
-  border-radius: $vp-radius;
-  width: 90%;
-  max-width: 460px;
-  max-height: 80vh;
-  overflow-y: auto;
-}
-
-.config-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: $spacing-md $spacing-lg;
-  border-bottom: 1px solid var(--b3-border-color);
-
-  h2 {
-    margin: 0;
-    font-size: 14px;
-    font-weight: 600;
-    display: flex;
-    align-items: center;
-    gap: $spacing-sm;
-    color: var(--b3-theme-on-background);
-  }
-}
-
-.config-content {
-  padding: $spacing-lg;
-}
-
-.form-group {
-  margin-bottom: $spacing-md;
-
-  label {
-    display: block;
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--b3-theme-on-surface);
-    margin-bottom: $spacing-xs;
-  }
-}
-
-.input-tip {
-  display: block;
-  margin-top: $spacing-xs;
-  font-size: 11px;
-  color: var(--b3-theme-on-surface);
-}
-
-.input-error {
-  display: block;
-  margin-top: $spacing-xs;
-  font-size: 11px;
-  color: var(--b3-theme-error);
-}
-
-.save-tip {
-  margin-left: $spacing-sm;
-  font-size: 12px;
-  color: var(--b3-theme-success);
 }
 </style>

@@ -49,7 +49,6 @@ npm run build    # 构建生产版本（输出到 dist/）
 2. 输入触发 1.5 秒防抖自动翻译（来自 uTools 则立即执行）
 3. 通过 OpenAI 兼容端点调用 AI API（使用 src/services/api.js 服务）
 4. 结果缓存在 uTools 数据库（通过 src/services/cache.js，支持 TTL 过期）
-5. 添加到历史记录（最多 20 条）
 
 ## uTools API
 
@@ -61,14 +60,14 @@ npm run build    # 构建生产版本（输出到 dist/）
 
 数据持久化 - 所有存储数据使用 uTools Database API，使用特定 ID：
 
-- `english_phonetic_api_config` - API 配置
 - `english_phonetic_history` - 查询历史（最多 20 条）
 - `english_phonetic_cache_${model}_${word}` - 单词结果缓存（含 TTL，7 天过期）
 
-API 配置 - 支持带预设的 OpenAI 兼容端点：
+API 配置 - 通过本地配置文件管理（无 UI）：
 
-- DeepSeek、通义千问、智谱 GLM、Moonshot Kimi
-- 用户可自定义端点、API Key、模型名称
+- `src/config/api.js` - 本地配置（已 .gitignore）
+- `src/config/api.example.js` - 模板文件（提交到 Git）
+- 用户复制 `api.example.js` → `api.js`，填入 endpoint / model / apiKey
 
 自动翻译 - 监听 `word` ref，1.5 秒防抖，对来自 uTools 的输入做特殊处理（立即执行）
 

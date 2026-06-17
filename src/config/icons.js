@@ -4,7 +4,6 @@
  * 浏览可用图标：https://icon-sets.iconify.design/mdi/
  */
 import {
-  mdiCogOutline,
   mdiPencilOutline,
   mdiVolumeHigh,
   mdiContentCopy,
@@ -28,7 +27,6 @@ function toIcon(path) {
 
 /** 通用图标集合 */
 export const COMMON_ICONS = {
-  cog: toIcon(mdiCogOutline),
   pencil: toIcon(mdiPencilOutline),
   volumeHigh: toIcon(mdiVolumeHigh),
   contentCopy: toIcon(mdiContentCopy),
