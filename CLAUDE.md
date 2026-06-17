@@ -83,3 +83,31 @@ API 配置 - 支持带预设的 OpenAI 兼容端点：
 2. OpenAI 兼容 API 格式 - 使用 `/chat/completions` 端点和标准响应结构
 3. 单文件组件 - 主功能是 900+ 行的单个 .vue 文件（可能需要重构）
 4. 无测试框架 - 目前没有测试配置
+
+强制规则
+UI 规范：Codex 风格
+所有新增 feature 的 UI 必须遵循 Codex 风格，使用全局设计 Token，禁止硬编码。
+
+核心 Token（src/_variables.scss）：
+
+圆角：$vp-radius（6px）、$radius-sm（4px）、$radius-md（8px）、$radius-lg（12px）、$radius-full（胶囊）
+间距：$spacing-xs（4px）、$spacing-sm（8px）、$spacing-md（12px）、$spacing-lg（16px）
+等宽字体：$vp-mono
+动画：$vp-transition（0.12s）
+核心模式：
+
+模式	规则
+卡片	border: 1px solid var(--b3-border-color)，禁用阴影
+卡片 hover	border-color: var(--b3-theme-primary)
+大写标签	font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase
+等宽字段	路径/版本号/日期/密码使用 $vp-mono
+focus 发光	box-shadow: 0 0 0 2px var(--b3-theme-primary-lightest)
+按钮	主按钮实底 var(--b3-theme-primary) / 次按钮描边 ghost
+动画	统一 0.12s 过渡
+图标规范
+禁止使用 emoji 表情作为图标
+所有图标必须从 src/config/icons.ts 导入已注册的 Iconify 图标
+图标来源：@mdi/js（按需导入 SVG path，tree-shakeable）
+新增图标步骤：在 icons.ts 中从 @mdi/js 导入对应 path → 注册到 COMMON_ICONS 或 FEATURE_ICONS → 组件中引用
+浏览可用图标：https://icon-sets.iconify.design/mdi/
+图标渲染：通过全局注册的 <Icon> 组件，:icon 属性传入 icon data 对象
