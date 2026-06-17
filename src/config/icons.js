@@ -24,24 +24,29 @@ import {
   mdiArrowRight
 } from '@mdi/js';
 
+/** 将 @mdi/js 的 SVG path 转为 IconifyIcon 对象 */
+function toIcon(path) {
+  return { body: `<path d="${path}"/>`, width: 24, height: 24 };
+}
+
 /** 通用图标集合 */
 export const COMMON_ICONS = {
-  sun: mdiWeatherSunny,
-  moon: mdiWeatherNight,
-  cog: mdiCogOutline,
-  chart: mdiChartBar,
-  pencil: mdiPencilOutline,
-  volumeHigh: mdiVolumeHigh,
-  contentCopy: mdiContentCopy,
-  check: mdiCheck,
-  save: mdiContentSaveOutline,
-  delete: mdiDeleteOutline,
-  deleteSweep: mdiDeleteSweepOutline,
-  close: mdiClose,
-  refresh: mdiRefresh,
-  alert: mdiAlertOutline,
-  error: mdiAlertCircleOutline,
-  book: mdiBookOpenOutline,
-  note: mdiNoteTextOutline,
-  arrowRight: mdiArrowRight
+  sun: toIcon(mdiWeatherSunny),
+  moon: toIcon(mdiWeatherNight),
+  cog: toIcon(mdiCogOutline),
+  chart: toIcon(mdiChartBar),
+  pencil: toIcon(mdiPencilOutline),
+  volumeHigh: toIcon(mdiVolumeHigh),
+  contentCopy: toIcon(mdiContentCopy),
+  check: toIcon(mdiCheck),
+  save: toIcon(mdiContentSaveOutline),
+  delete: toIcon(mdiDeleteOutline),
+  deleteSweep: toIcon(mdiDeleteSweepOutline),
+  close: toIcon(mdiClose),
+  refresh: toIcon(mdiRefresh),
+  alert: toIcon(mdiAlertOutline),
+  error: toIcon(mdiAlertCircleOutline),
+  book: toIcon(mdiBookOpenOutline),
+  note: toIcon(mdiNoteTextOutline),
+  arrowRight: toIcon(mdiArrowRight)
 };
